@@ -1,1 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>شركة HMA | نظام إدارة المشاريع والعملاء (Admin & Client OS)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header class="brand-header">
+      <div class="logo-row">
+        <span class="logo-badge">HMA</span>
+        <div>
+          <h1>شركة HMA للتجارة المحدودة</h1>
+          <p id="subTitle">نظام إدارة المشاريع، الاستضافات السحابية، والنطاقات</p>
+        </div>
+      </div>
+      <div class="status-pill">● قاعدة بيانات IndexedDB نشطة (حفظ محلي آمن + تصدير JSON)</div>
+    </header>
+
+    <!-- بوابة متابعة العميل (تظهر تلقائياً عند فتح الرابط مع ?code=HMA-XXXX) -->
+    <section id="clientPortal" class="card client-box" style="display: none;"></section>
+
+    <!-- لوحة الإدارة الرئيسية -->
+    <main id="adminPanel">
+      <div class="stats-grid">
+        <div class="stat-card"><span class="num cyan" id="stTotal">0</span><span class="lbl">إجمالي العقود</span></div>
+        <div class="stat-card"><span class="num green" id="stActive">0</span><span class="lbl">قيد التنفيذ</span></div>
+        <div class="stat-card"><span class="num red" id="stExpiring">0</span><span class="lbl">تجديد قريب / منتهي</span></div>
+        <div class="stat-card"><span class="num gold" id="stRevenue">0 $</span><span class="lbl">إجمالي الإيرادات</span></div>
+      </div>
+
+      <section class="card">
+        <h2>إضافة مشروع / استضافة / عقد توريد جديد</h2>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>اسم العميل أو الجهة:</label>
+            <input type="text" id="cName" placeholder="مثال: مستشفى زالنجي / شركة الأمل">
+          </div>
+          <div class="form-group">
+            <label>رقم واتساب العميل (مع رمز الدولة):</label>
+            <input type="tel" id="cPhone" placeholder="مثال: 21891xxxxxxx">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>نوع الخدمة / القطاع:</label>
+            <select id="cService">
+              <option value="تطوير موقع إلكتروني">تطوير موقع إلكتروني</option>
+              <option value="نظام إدارة برمجي مخصص">نظام إدارة برمجي مخصص</option>
+              <option value="استضافة سحابية + نطاق (.com)">استضافة سحابية + نطاق (.com)</option>
+              <option value="متجر إلكتروني متكامل">متجر إلكتروني متكامل</option>
+              <option value="عقد توريدات / أجهزة إلكترونية">عقد توريدات / أجهزة إلكترونية</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>اسم النطاق (Domain) أو المرجع:</label>
+            <input type="text" id="cDomain" placeholder="مثال: example.com أو رقم الفاتورة">
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label>قيمة العقد ($):</label>
+            <input type="number" id="cPrice" value="250">
+          </div>
+          <div class="form-group">
+            <label>نسبة الإنجاز الحالية (%):</label>
+            <input type="number" id="cProgress" min="0" max="100" value="25">
+          </div>
+          <div class="form-group">
+            <label>تاريخ التجديد أو التسليم النهائي:</label>
+            <input type="date" id="cExpiry">
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-gold" onclick="addProject()">حفظ العقد وإصدار كود متابعة للعميل</button>
+      </section>
+
+      <section class="card">
+        <div class="toolbar">
+          <h2>سجل العقود والاستضافات النشطة</h2>
+          <div class="tools-btns">
+            <button type="button" class="btn-sm btn-green" onclick="exportBackup()">تصدير نسخة JSON</button>
+            <label class="btn-sm btn-out" style="cursor:pointer; margin:0;">
+              استيراد نسخة
+              <input type="file" accept=".json" style="display:none" onchange="importBackup(event)">
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <input type="text" id="searchBox" placeholder="ابحث باسم العميل، النطاق، أو كود المشروع..." oninput="renderProjects()">
+        </div>
+        <div id="projectsList"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="admin-engine.js"></script>
+</body>
+</html>
 
