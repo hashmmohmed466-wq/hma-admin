@@ -16,14 +16,24 @@
           <p id="subTitle">نظام إدارة المشاريع، الاستضافات السحابية، والنطاقات</p>
         </div>
       </div>
-      <div class="status-pill">● قاعدة بيانات IndexedDB نشطة (حفظ محلي آمن + تصدير JSON)</div>
+      <div id="syncBadge" class="status-pill">● جاري الاتصال بالسحابة وقاعدة IndexedDB...</div>
     </header>
 
-    <!-- بوابة متابعة العميل (تظهر تلقائياً عند فتح الرابط مع ?code=HMA-XXXX) -->
+    <!-- شاشة قفل الإدارة (PIN Lock) -->
+    <section id="pinLockBox" class="card client-box" style="max-width: 420px; margin: 30px auto; text-align: center;">
+      <h2>بوابة الإدارة المحمية 🔒</h2>
+      <p style="color: var(--mut); font-size: 0.86rem; margin-bottom: 14px;">أدخل رمز المرور الخاص بإدارة شركة HMA للمتابعة</p>
+      <div class="form-group">
+        <input type="password" id="pinInput" inputmode="numeric" placeholder="أدخل رمز PIN" style="text-align: center; font-size: 1.2rem; letter-spacing: 4px;" onkeydown="if(event.key==='Enter') verifyPin()">
+      </div>
+      <button type="button" class="btn btn-gold" onclick="verifyPin()">دخول إلى لوحة التحكم</button>
+    </section>
+
+    <!-- بوابة متابعة العميل (تفتح مباشرة دون PIN عند وجود ?code=HMA-XXXX) -->
     <section id="clientPortal" class="card client-box" style="display: none;"></section>
 
     <!-- لوحة الإدارة الرئيسية -->
-    <main id="adminPanel">
+    <main id="adminPanel" style="display: none;">
       <div class="stats-grid">
         <div class="stat-card"><span class="num cyan" id="stTotal">0</span><span class="lbl">إجمالي العقود</span></div>
         <div class="stat-card"><span class="num green" id="stActive">0</span><span class="lbl">قيد التنفيذ</span></div>
@@ -76,18 +86,16 @@
           </div>
         </div>
 
-        <button type="button" class="btn btn-gold" onclick="addProject()">حفظ العقد وإصدار كود متابعة للعميل</button>
+        <button type="button" class="btn btn-gold" onclick="addProject()">حفظ العقد ومزامنته سحابياً</button>
       </section>
 
       <section class="card">
         <div class="toolbar">
           <h2>سجل العقود والاستضافات النشطة</h2>
           <div class="tools-btns">
-            <button type="button" class="btn-sm btn-green" onclick="exportBackup()">تصدير نسخة JSON</button>
-            <label class="btn-sm btn-out" style="cursor:pointer; margin:0;">
-              استيراد نسخة
-              <input type="file" accept=".json" style="display:none" onchange="importBackup(event)">
-            </label>
+            <button type="button" class="btn-sm btn-out" onclick="syncFromCloud()">تحديث من السحابة ↻</button>
+            <button type="button" class="btn-sm btn-green" onclick="exportBackup()">نسخة JSON</button>
+            <button type="button" class="btn-sm btn-red" onclick="lockAdmin()">قفل اللوحة 🔒</button>
           </div>
         </div>
         <div class="form-group">
@@ -101,4 +109,3 @@
   <script src="admin-engine.js"></script>
 </body>
 </html>
-
