@@ -171,7 +171,7 @@
       </div>
       <button type="button" class="btn btn-primary" id="loginBtn">تسجيل الدخول الآمن</button>
 
-      <div class="cloud-status">● الخادم السحابي متصل ومفعّل (HMA Cloud DB v3.1)</div>
+      <div class="cloud-status">● الخادم السحابي متصل ومفعّل (HMA Cloud DB v3.2)</div>
     </div>
   </div>
 
@@ -459,7 +459,7 @@
   </div>
 
   <script>
-    const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbwDFqVhUIfYFhc3xt3k_qPn_DBKD_3E91zYwzm2u8nlxh7wk_tRa5Rxf7GRjp4cGEA-2g/exec';
+    const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbzkVG8vUNBe7QMCuRV-Npe5qUOO4tDQoxFrV9nQ2P-bZOr_rY-rdeGJeQw6bIaWRaWcBA/exec';
     let currentUser = null;
     let cachedSales = [];
 
@@ -481,7 +481,7 @@
     }
 
     async function handleLogin() {
-      const id = document.getElementById('loginId').value.trim().toUpperCase();
+      const id = document.getElementById('loginId').value.trim().replace(/[–—]/g, '-').toUpperCase();
       const pin = document.getElementById('loginPin').value.trim();
       const btn = document.getElementById('loginBtn');
 
@@ -765,4 +765,4 @@
     });
   </script>
 </body>
-</html>
+                                                              </html>
