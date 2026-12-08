@@ -48,7 +48,8 @@
     .btn-primary:hover { filter: brightness(1.08); }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-cyan { background: var(--cyan); color: #0A0E1A; }
-    .btn-sm { padding: 6px 12px; font-size: 12px; width: auto; border-radius: 6px; }
+    .btn-gold { background: var(--gold); color: #0A0E1A; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; width: auto; border-radius: 6px; }
 
     /* Dashboard Layout */
     .hidden { display: none !important; }
@@ -107,6 +108,54 @@
     .cloud-status {
       text-align: center; font-size: 12px; color: var(--success); margin-top: 16px;
       background: rgba(16,185,129,0.08); padding: 6px; border-radius: 8px; border: 1px solid rgba(16,185,129,0.25);
+    }
+
+    /* Invoice Modal & Print Styles */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 999;
+      display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto;
+    }
+    .invoice-paper {
+      background: #ffffff; color: #0A0E1A; width: 100%; max-width: 680px; border-radius: 12px;
+      padding: 32px 28px; box-shadow: 0 25px 50px rgba(0,0,0,0.7); position: relative;
+    }
+    .inv-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      border-bottom: 3px solid #0A0E1A; padding-bottom: 16px; margin-bottom: 20px;
+    }
+    .inv-company h2 { color: #0A0E1A; font-size: 22px; font-weight: 900; }
+    .inv-company p { font-size: 12px; color: #475569; margin-top: 2px; }
+    .inv-badge {
+      background: #0A0E1A; color: #FFB703; padding: 6px 14px; border-radius: 6px;
+      font-weight: 800; font-size: 14px; text-align: center;
+    }
+    .inv-meta {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #F8FAFC;
+      padding: 14px; border-radius: 8px; border: 1px solid #E2E8F0; margin-bottom: 20px; font-size: 13px;
+    }
+    .inv-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+    .inv-table th { background: #0A0E1A; color: #FFB703; padding: 10px; font-size: 13px; text-align: right; }
+    .inv-table td { padding: 12px 10px; border-bottom: 1px solid #CBD5E1; color: #0F172A; font-size: 13px; }
+    .inv-total-box {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #0A0E1A; color: #fff; padding: 14px 18px; border-radius: 8px; margin-bottom: 20px;
+    }
+    .inv-footer {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      border-top: 1px dashed #94A3B8; padding-top: 14px; font-size: 12px; color: #475569;
+    }
+    .inv-stamp {
+      border: 2px solid #0A0E1A; color: #0A0E1A; padding: 6px 12px; border-radius: 6px;
+      font-weight: 900; font-size: 11px; transform: rotate(-3deg); text-align: center;
+    }
+    .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #invoiceModal, #invoiceModal * { visibility: visible; }
+      #invoiceModal { position: absolute; inset: 0; background: #fff; padding: 0; }
+      .invoice-paper { box-shadow: none; max-width: 100%; padding: 10px; }
+      .no-print { display: none !important; }
     }
   </style>
 </head>
@@ -207,7 +256,7 @@
               <thead>
                 <tr>
                   <th>المرجع</th><th>التاريخ</th><th>المندوب</th><th>العميل</th><th>الصنف</th>
-                  <th>الكمية</th><th>القيمة ($)</th><th>العمولة ($)</th><th>إشعار الدفع</th><th>الحالة</th><th class="ceo-only">إجراء</th>
+                  <th>الكمية</th><th>القيمة ($)</th><th>العمولة ($)</th><th>إشعار الدفع</th><th>الحالة</th><th>الفاتورة</th><th class="ceo-only">إجراء</th>
                 </tr>
               </thead>
               <tbody id="salesTableBody"></tbody>
@@ -299,10 +348,73 @@
     </div>
   </div>
 
+  <!-- 3. نافذة طباعة الفاتورة الرسمية -->
+  <div id="invoiceModal" class="modal-overlay hidden">
+    <div class="invoice-paper">
+      <div class="inv-header">
+        <div class="inv-company">
+          <h2>HMA TRADING CO.</h2>
+          <p>شركة إتش أم إي للتجارة المحدودة | ليبيا • السودان • تشاد</p>
+          <p>store.hmatrading-co.com | Info@hmatrading-co.com</p>
+        </div>
+        <div class="inv-badge">
+          <div>فاتورة مبيعات رسمية</div>
+          <div id="invRef" style="font-size: 13px; color: #00F0FF; margin-top: 2px;">HMA-000000</div>
+        </div>
+      </div>
+
+      <div class="inv-meta">
+        <div><strong>اسم العميل:</strong> <span id="invCustomer"></span></div>
+        <div><strong>تاريخ الإصدار:</strong> <span id="invDate"></span></div>
+        <div><strong>المندوب المعتمد:</strong> <span id="invRep"></span></div>
+        <div><strong>مرجع السداد البنكي:</strong> <span id="invPayRef"></span></div>
+      </div>
+
+      <table class="inv-table">
+        <thead>
+          <tr>
+            <th>البيان / الصنف المعتمد</th>
+            <th>الكمية</th>
+            <th>حالة الفحص والضمان</th>
+            <th>الإجمالي (USD)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td id="invProduct" style="font-weight: 700;"></td>
+            <td id="invQty"></td>
+            <td>أصلي ومفحوص السيريال (IMEI Verified)</td>
+            <td id="invTotalCell" style="font-weight: 700;"></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="inv-total-box">
+        <span style="font-size: 14px;">المبلغ الإجمالي المدفوع (نقدي / تحويل مؤكد):</span>
+        <span id="invTotalBig" style="font-size: 22px; font-weight: 900; color: #FFB703;">$0.00</span>
+      </div>
+
+      <div class="inv-footer">
+        <div>
+          <p><strong>شروط الضمان:</strong> البضاعة المباعة مفحوصة ومطابقة للمواصفات الرسمية لشركة HMA.</p>
+          <p>صدرت هذه الفاتورة إلكترونياً من النظام السحابي ولا تحتاج إلى تعديل يدوي.</p>
+        </div>
+        <div class="inv-stamp">
+          HMA TRADING CO.<br>معتمد إلكترونياً ✓
+        </div>
+      </div>
+
+      <div class="modal-actions no-print">
+        <button class="btn btn-primary" onclick="window.print()">طباعة / حفظ كملف PDF 🖨️</button>
+        <button class="btn" style="background: #E2E8F0; color: #0F172A;" onclick="closeInvoice()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    // الرابط السحابي الجديد والمحدث لشركة HMA Trading Co.
     const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbxGWkMDpT6zbNoTTX7hsaD2agsjDDwQkVdIHuDAFkUzbX_T1Wyh5lpYlSsksyyI-_qH/exec';
     let currentUser = null;
+    let cachedSales = [];
 
     async function callCloud(payload) {
       const indicator = document.getElementById('syncIndicator');
@@ -317,7 +429,6 @@
         return data;
       } catch (err) {
         if (indicator) { indicator.textContent = '⚠ خطأ في الاتصال'; indicator.style.color = '#EF4444'; }
-        console.error('Cloud Error:', err);
         throw err;
       }
     }
@@ -370,9 +481,10 @@
       const data = await callCloud({ action: 'getAllData' });
       if (!data.success) return;
 
+      cachedSales = data.sales || [];
       const visibleSales = currentUser.role === 'REP'
-        ? data.sales.filter(s => s.RepID === currentUser.id)
-        : data.sales;
+        ? cachedSales.filter(s => s.RepID === currentUser.id)
+        : cachedSales;
 
       let totalSales = 0, pendingComm = 0, approvedComm = 0;
       const salesBody = document.getElementById('salesTableBody');
@@ -392,6 +504,7 @@
           <td>${s.Product}</td><td>${s.Qty}</td><td>$${Number(s.TotalUSD).toFixed(2)}</td>
           <td style="color:var(--gold);font-weight:700;">$${Number(s.CommissionUSD).toFixed(2)}</td>
           <td>${s.PaymentRef}</td><td><span class="status-pill ${statusClass}">${s.Status}</span></td>
+          <td><button class="btn btn-gold btn-sm" onclick="openInvoice('${s.RefID}')">فاتورة 🖨️</button></td>
           <td class="ceo-only">${actionBtn}</td>
         </tr>`;
       });
@@ -428,6 +541,26 @@
       }
     }
 
+    function openInvoice(refId) {
+      const sale = cachedSales.find(s => s.RefID === refId);
+      if (!sale) return;
+      document.getElementById('invRef').textContent = sale.RefID;
+      document.getElementById('invCustomer').textContent = sale.Customer;
+      document.getElementById('invDate').textContent = String(sale.Date).split('T')[0];
+      document.getElementById('invRep').textContent = `${sale.RepName} (${sale.RepID})`;
+      document.getElementById('invPayRef').textContent = sale.PaymentRef;
+      document.getElementById('invProduct').textContent = sale.Product;
+      document.getElementById('invQty').textContent = sale.Qty;
+      const formattedTotal = `$${Number(sale.TotalUSD).toFixed(2)}`;
+      document.getElementById('invTotalCell').textContent = formattedTotal;
+      document.getElementById('invTotalBig').textContent = formattedTotal;
+      document.getElementById('invoiceModal').classList.remove('hidden');
+    }
+
+    function closeInvoice() {
+      document.getElementById('invoiceModal').classList.add('hidden');
+    }
+
     async function addSale() {
       const customer = document.getElementById('sCustomer').value.trim();
       const product = document.getElementById('sProduct').value.trim();
@@ -452,6 +585,7 @@
         document.getElementById('sTotal').value = '';
         document.getElementById('sPayRef').value = '';
         await refreshAllData();
+        if (res.refId) openInvoice(res.refId);
       }
     }
 
