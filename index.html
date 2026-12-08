@@ -169,7 +169,7 @@
       
       <div class="form-group">
         <label>الكود الوظيفي (Employee ID)</label>
-        <input type="text" id="loginId" placeholder="مثال: HMA-001 أو HMA-ZAL-001" />
+        <input type="text" id="loginId" placeholder="مثال: HMA-001 أو HMA-002" />
       </div>
       <div class="form-group">
         <label>رمز الدخول السري (PIN)</label>
@@ -177,7 +177,7 @@
       </div>
       <button class="btn btn-primary" id="loginBtn" onclick="handleLogin()">تسجيل الدخول الآمن</button>
 
-      <div class="cloud-status">● الخادم السحابي متصل ومفعّل (HMA Cloud DB v2)</div>
+      <div class="cloud-status">● الخادم السحابي متصل ومفعّل (HMA Cloud DB v2.1)</div>
     </div>
   </div>
 
@@ -207,17 +207,17 @@
           <div class="kpi-value" id="kpiTotalSales">$0.00</div>
           <div class="kpi-sub" id="kpiSalesCount">0 عملية مسجلة</div>
         </div>
-        <div class="kpi-card cyan-accent">
+        <div class="kpi-card cyan-accent rep-comm-card">
           <div class="kpi-title">العمولات المعلقة (قيد التسليم)</div>
           <div class="kpi-value" id="kpiPendingComm">$0.00</div>
           <div class="kpi-sub" style="color: var(--gold);">تُعتمد فور إغلاق الطلب</div>
         </div>
-        <div class="kpi-card">
+        <div class="kpi-card rep-comm-card">
           <div class="kpi-title">العمولات المعتمدة للصرف</div>
           <div class="kpi-value" id="kpiApprovedComm">$0.00</div>
           <div class="kpi-sub">مكتملة ومطابقة مالياً</div>
         </div>
-        <div class="kpi-card cyan-accent ceo-only">
+        <div class="kpi-card cyan-accent proc-access">
           <div class="kpi-title">إجمالي المشتريات والتوريد</div>
           <div class="kpi-value" id="kpiTotalProc">$0.00</div>
           <div class="kpi-sub" style="color: var(--cyan);">التكلفة النهائية الواصلة</div>
@@ -226,16 +226,16 @@
 
       <!-- التبويبات -->
       <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('salesTab', this)">1. المبيعات والعمولات (Sales_DB)</button>
-        <button class="tab-btn ceo-only" onclick="switchTab('procTab', this)">2. المشتريات والجودة (Procurement_DB)</button>
-        <button class="tab-btn ceo-only" onclick="switchTab('logTab', this)">3. الشحن واللوجستيات (Logistics_DB)</button>
-        <button class="tab-btn ceo-only" onclick="switchTab('staffTab', this)">4. الموظفون والصلاحيات (Staff_DB)</button>
-        <button class="tab-btn ceo-only" onclick="switchTab('auditTab', this)">5. سجل الرقابة الصارم (Audit_Log)</button>
+        <button class="tab-btn active" id="tabBtnSales" onclick="switchTab('salesTab', this)">1. المبيعات والعمولات (Sales_DB)</button>
+        <button class="tab-btn proc-access" id="tabBtnProc" onclick="switchTab('procTab', this)">2. المشتريات والجودة (Procurement_DB)</button>
+        <button class="tab-btn proc-access" id="tabBtnLog" onclick="switchTab('logTab', this)">3. الشحن واللوجستيات (Logistics_DB)</button>
+        <button class="tab-btn ceo-strict" onclick="switchTab('staffTab', this)">4. الموظفون والصلاحيات (Staff_DB)</button>
+        <button class="tab-btn ceo-strict" onclick="switchTab('auditTab', this)">5. سجل الرقابة الصارم (Audit_Log)</button>
       </div>
 
       <!-- تبويب المبيعات -->
       <div id="salesTab" class="tab-content">
-        <div class="panel">
+        <div class="panel sales-entry-panel">
           <div class="panel-header">
             <div class="panel-title">+ تسجيل عملية بيع جديدة (نقدي / تحويل مؤكد)</div>
           </div>
@@ -250,13 +250,13 @@
         </div>
 
         <div class="panel">
-          <div class="panel-header"><div class="panel-title">سجل عمليات البيع الحية</div></div>
+          <div class="panel-header"><div class="panel-title">سجل عمليات البيع الحية (متابعة حركة المخزون والسوق)</div></div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
                   <th>المرجع</th><th>التاريخ</th><th>المندوب</th><th>العميل</th><th>الصنف</th>
-                  <th>الكمية</th><th>القيمة ($)</th><th>العمولة ($)</th><th>إشعار الدفع</th><th>الحالة</th><th>الفاتورة</th><th class="ceo-only">إجراء</th>
+                  <th>الكمية</th><th>القيمة ($)</th><th>العمولة ($)</th><th>إشعار الدفع</th><th>الحالة</th><th>الفاتورة</th><th class="ceo-strict">إجراء</th>
                 </tr>
               </thead>
               <tbody id="salesTableBody"></tbody>
@@ -317,7 +317,14 @@
           <div class="form-grid">
             <div><label>الكود الوظيفي</label><input type="text" id="stId" placeholder="HMA-ZAL-003"></div>
             <div><label>الاسم الكامل</label><input type="text" id="stName" placeholder="الاسم الثلاثي"></div>
-            <div><label>الدور الوظيفي</label><select id="stRole"><option value="REP">مندوب ميداني (REP)</option><option value="ADMIN">إدارة / مالية (ADMIN)</option><option value="CEO">مدير عام (CEO)</option></select></div>
+            <div><label>الدور الوظيفي</label>
+              <select id="stRole">
+                <option value="REP">مندوب ميداني (REP)</option>
+                <option value="PROC">مدير مشتريات ولوجستيات (PROC)</option>
+                <option value="ADMIN">إدارة عليا (ADMIN)</option>
+                <option value="CEO">مدير عام (CEO)</option>
+              </select>
+            </div>
             <div><label>رمز PIN (4 أرقام)</label><input type="text" id="stPin" maxlength="4" placeholder="1234"></div>
             <div><label>نسبة العمولة (%)</label><input type="number" id="stRate" value="4.5" step="0.5"></div>
           </div>
@@ -455,16 +462,38 @@
         document.getElementById('appScreen').classList.remove('hidden');
         document.getElementById('userBadge').textContent = `${currentUser.name} (${currentUser.id})`;
 
-        document.querySelectorAll('.ceo-only').forEach(el => {
-          if (currentUser.role === 'REP') el.classList.add('hidden');
-          else el.classList.remove('hidden');
-        });
-
+        applyRolePermissions(currentUser.role);
         await refreshAllData();
       } catch (e) {
         alert('تعذر الاتصال بالخادم، تأكد من اتصال الإنترنت وحاول مرة أخرى.');
         btn.disabled = false;
         btn.textContent = 'تسجيل الدخول الآمن';
+      }
+    }
+
+    function applyRolePermissions(role) {
+      const isCEO = (role === 'CEO' || role === 'ADMIN');
+      const isPROC = (role === 'PROC');
+      const isREP = (role === 'REP');
+
+      // 1. العناصر الحصرية للمدير العام فقط (الموظفون، سجل الرقابة، اعتماد المبيعات)
+      document.querySelectorAll('.ceo-strict').forEach(el => {
+        el.classList.toggle('hidden', !isCEO);
+      });
+
+      // 2. عناصر المشتريات واللوجستيات (متاحة للمدير العام ومدير المشتريات فقط)
+      document.querySelectorAll('.proc-access').forEach(el => {
+        el.classList.toggle('hidden', !(isCEO || isPROC));
+      });
+
+      // 3. نموذج إدخال المبيعات وبطاقات العمولات (تُخفى عن مدير المشتريات ليبقى اطلاعه على جدول المبيعات للمتابعة فقط)
+      document.querySelectorAll('.sales-entry-panel, .rep-comm-card').forEach(el => {
+        el.classList.toggle('hidden', isPROC);
+      });
+
+      // 4. فتح تبويب المشتريات تلقائياً لمدير المشتريات عند الدخول
+      if (isPROC) {
+        switchTab('procTab', document.getElementById('tabBtnProc'));
       }
     }
 
@@ -474,15 +503,19 @@
       document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.getElementById(tabId).classList.remove('hidden');
-      btn.classList.add('active');
+      if (btn) btn.classList.add('active');
     }
 
     async function refreshAllData() {
       const data = await callCloud({ action: 'getAllData' });
       if (!data.success) return;
 
+      const role = currentUser.role;
+      const isCEO = (role === 'CEO' || role === 'ADMIN');
+      const isPROC = (role === 'PROC');
+
       cachedSales = data.sales || [];
-      const visibleSales = currentUser.role === 'REP'
+      const visibleSales = (role === 'REP')
         ? cachedSales.filter(s => s.RepID === currentUser.id)
         : cachedSales;
 
@@ -496,7 +529,7 @@
         else pendingComm += Number(s.CommissionUSD);
 
         const statusClass = s.Status === 'مكتمل' ? 'status-done' : 'status-pending';
-        const actionBtn = (currentUser.role !== 'REP' && s.Status !== 'مكتمل')
+        const actionBtn = (isCEO && s.Status !== 'مكتمل')
           ? `<button class="btn btn-cyan btn-sm" onclick="approveSale('${s.RefID}')">اعتماد ✓</button>` : '—';
 
         salesBody.innerHTML += `<tr>
@@ -505,7 +538,7 @@
           <td style="color:var(--gold);font-weight:700;">$${Number(s.CommissionUSD).toFixed(2)}</td>
           <td>${s.PaymentRef}</td><td><span class="status-pill ${statusClass}">${s.Status}</span></td>
           <td><button class="btn btn-gold btn-sm" onclick="openInvoice('${s.RefID}')">فاتورة 🖨️</button></td>
-          <td class="ceo-only">${actionBtn}</td>
+          <td class="ceo-strict ${!isCEO ? 'hidden' : ''}">${actionBtn}</td>
         </tr>`;
       });
 
@@ -514,7 +547,7 @@
       document.getElementById('kpiPendingComm').textContent = `$${pendingComm.toFixed(2)}`;
       document.getElementById('kpiApprovedComm').textContent = `$${approvedComm.toFixed(2)}`;
 
-      if (currentUser.role !== 'REP') {
+      if (isCEO || isPROC) {
         const totalProc = data.procurement.reduce((acc, p) => acc + Number(p.LandedCostUSD), 0);
         document.getElementById('kpiTotalProc').textContent = `$${totalProc.toFixed(2)}`;
 
@@ -528,7 +561,9 @@
           <td>${l.ShipmentID}</td><td>${String(l.Date).split('T')[0]}</td><td>${l.Origin}</td><td>${l.Destination}</td>
           <td>${l.Carrier}</td><td>${l.TrackingInfo}</td><td><span class="status-pill status-pending">${l.Status}</span></td>
         </tr>`).join('');
+      }
 
+      if (isCEO) {
         document.getElementById('staffTableBody').innerHTML = data.staff.map(st => `<tr>
           <td><strong>${st.ID}</strong></td><td>${st.Name}</td><td>${st.Role}</td><td>${st.PIN}</td>
           <td>${st.CommissionRate}%</td><td><span class="status-pill status-done">${st.Status}</span></td>
@@ -586,52 +621,4 @@
         document.getElementById('sPayRef').value = '';
         await refreshAllData();
         if (res.refId) openInvoice(res.refId);
-      }
-    }
-
-    async function approveSale(refId) {
-      if (!confirm(`هل تؤكد استلام المبلغ واعتماد العمولة للطلب ${refId}؟`)) return;
-      await callCloud({ action: 'updateSaleStatus', refId, newStatus: 'مكتمل', userId: currentUser.id, userName: currentUser.name });
-      await refreshAllData();
-    }
-
-    async function addProcurement() {
-      const supplier = document.getElementById('pSupplier').value.trim();
-      const item = document.getElementById('pItem').value.trim();
-      const qty = document.getElementById('pQty').value;
-      const costUSD = document.getElementById('pCost').value;
-      const imei = document.getElementById('pImei').value.trim();
-      if (!supplier || !item || !costUSD) return alert('أكمل بيانات فاتورة الشراء');
-
-      await callCloud({ action: 'addProcurement', supplier, item, qty, costUSD, imei, userId: currentUser.id, userName: currentUser.name });
-      document.getElementById('pSupplier').value = ''; document.getElementById('pItem').value = ''; document.getElementById('pCost').value = '';
-      await refreshAllData();
-    }
-
-    async function addLogistics() {
-      const origin = document.getElementById('lOrigin').value.trim();
-      const destination = document.getElementById('lDest').value.trim();
-      const carrier = document.getElementById('lCarrier').value.trim();
-      const tracking = document.getElementById('lTrack').value.trim();
-      if (!origin || !destination) return alert('حدد نقطة الانطلاق والوجهة');
-
-      await callCloud({ action: 'addLogistics', origin, destination, carrier, tracking, userId: currentUser.id, userName: currentUser.name });
-      document.getElementById('lOrigin').value = ''; document.getElementById('lDest').value = '';
-      await refreshAllData();
-    }
-
-    async function addStaff() {
-      const id = document.getElementById('stId').value.trim().toUpperCase();
-      const name = document.getElementById('stName').value.trim();
-      const role = document.getElementById('stRole').value;
-      const pin = document.getElementById('stPin').value.trim();
-      const rate = document.getElementById('stRate').value;
-      if (!id || !name || !pin) return alert('أكمل بيانات الموظف');
-
-      await callCloud({ action: 'addStaff', id, name, role, pin, rate, userId: currentUser.id, userName: currentUser.name });
-      document.getElementById('stId').value = ''; document.getElementById('stName').value = ''; document.getElementById('stPin').value = '';
-      await refreshAllData();
-    }
-  </script>
-</body>
-</html>
+      
