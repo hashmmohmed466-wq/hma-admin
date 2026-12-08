@@ -1,111 +1,503 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>شركة HMA | نظام إدارة المشاريع والعملاء (Admin & Client OS)</title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HMA Trading Co. | بوابة الإدارة والعمليات السحابية</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0A0E1A;
+      --bg-card: #111827;
+      --bg-input: #1E293B;
+      --cyan: #00F0FF;
+      --gold: #FFB703;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --success: #10B981;
+      --danger: #EF4444;
+      --border: rgba(0, 240, 255, 0.18);
+    }
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
+    body { background: var(--bg-dark); color: var(--text-main); min-height: 100vh; }
+
+    /* Login Screen */
+    .login-wrapper {
+      display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px;
+      background: radial-gradient(circle at top right, rgba(0,240,255,0.08), transparent 40%),
+                  radial-gradient(circle at bottom left, rgba(255,183,3,0.08), transparent 40%);
+    }
+    .login-box {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 36px 28px; width: 100%; max-width: 420px; box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+    }
+    .brand-title { font-size: 26px; font-weight: 900; color: var(--gold); text-align: center; letter-spacing: 1px; }
+    .brand-sub { font-size: 13px; color: var(--cyan); text-align: center; margin-bottom: 24px; }
+    .form-group { margin-bottom: 16px; }
+    label { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
+    input, select {
+      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid #334155;
+      background: var(--bg-input); color: #fff; font-size: 14px; outline: none; transition: 0.2s;
+    }
+    input:focus, select:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(0,240,255,0.15); }
+    .btn {
+      width: 100%; padding: 12px; border: none; border-radius: 10px; font-weight: 700; font-size: 15px;
+      cursor: pointer; transition: 0.2s;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--gold), #d97706); color: #0A0E1A; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-cyan { background: var(--cyan); color: #0A0E1A; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; width: auto; border-radius: 6px; }
+
+    /* Dashboard Layout */
+    .hidden { display: none !important; }
+    header {
+      background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 14px 24px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .header-brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .header-brand h1 { font-size: 19px; color: var(--gold); font-weight: 900; }
+    .badge-role {
+      background: rgba(0,240,255,0.12); color: var(--cyan); border: 1px solid var(--cyan);
+      padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: 700;
+    }
+    .container { max-width: 1280px; margin: 0 auto; padding: 24px 16px; }
+
+    /* KPI Cards */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .kpi-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+      position: relative; overflow: hidden;
+    }
+    .kpi-card::after {
+      content: ''; position: absolute; top: 0; right: 0; width: 4px; height: 100%; background: var(--gold);
+    }
+    .kpi-card.cyan-accent::after { background: var(--cyan); }
+    .kpi-title { font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
+    .kpi-value { font-size: 26px; font-weight: 900; color: #fff; }
+    .kpi-sub { font-size: 12px; color: var(--success); margin-top: 4px; }
+
+    /* Navigation Tabs */
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 20px; border-bottom: 1px solid #1E293B; }
+    .tab-btn {
+      background: var(--bg-card); color: var(--text-muted); border: 1px solid #334155;
+      padding: 10px 18px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 13px; white-space: nowrap;
+    }
+    .tab-btn.active { background: var(--cyan); color: #0A0E1A; border-color: var(--cyan); }
+
+    /* Panels & Tables */
+    .panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 20px; }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+    .panel-title { font-size: 17px; font-weight: 700; color: var(--gold); }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { background: #0F172A; color: var(--cyan); text-align: right; padding: 12px; border-bottom: 1px solid #334155; }
+    td { padding: 11px 12px; border-bottom: 1px solid #1E293B; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+    .status-pill { padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+    .status-pending { background: rgba(255,183,3,0.15); color: var(--gold); }
+    .status-done { background: rgba(16,185,129,0.15); color: var(--success); }
+    .alert-box {
+      background: rgba(255,183,3,0.1); border: 1px solid var(--gold); color: var(--gold);
+      padding: 10px 14px; border-radius: 10px; font-size: 12px; margin-bottom: 16px;
+    }
+    .cloud-status {
+      text-align: center; font-size: 12px; color: var(--success); margin-top: 16px;
+      background: rgba(16,185,129,0.08); padding: 6px; border-radius: 8px; border: 1px solid rgba(16,185,129,0.25);
+    }
+  </style>
 </head>
 <body>
-  <div class="container">
-    <header class="brand-header">
-      <div class="logo-row">
-        <span class="logo-badge">HMA</span>
-        <div>
-          <h1>شركة HMA للتجارة المحدودة</h1>
-          <p id="subTitle">نظام إدارة المشاريع، الاستضافات السحابية، والنطاقات</p>
-        </div>
-      </div>
-      <div id="syncBadge" class="status-pill">● جاري الاتصال بالسحابة وقاعدة IndexedDB...</div>
-    </header>
 
-    <!-- شاشة قفل الإدارة (PIN Lock) -->
-    <section id="pinLockBox" class="card client-box" style="max-width: 420px; margin: 30px auto; text-align: center;">
-      <h2>بوابة الإدارة المحمية 🔒</h2>
-      <p style="color: var(--mut); font-size: 0.86rem; margin-bottom: 14px;">أدخل رمز المرور الخاص بإدارة شركة HMA للمتابعة</p>
+  <!-- 1. شاشة تسجيل الدخول -->
+  <div id="loginScreen" class="login-wrapper">
+    <div class="login-box">
+      <div class="brand-title">HMA TRADING CO.</div>
+      <div class="brand-sub">البوابة السحابية للإدارة والعمليات والمبيعات</div>
+      
       <div class="form-group">
-        <input type="password" id="pinInput" inputmode="numeric" placeholder="أدخل رمز PIN" style="text-align: center; font-size: 1.2rem; letter-spacing: 4px;" onkeydown="if(event.key==='Enter') verifyPin()">
+        <label>الكود الوظيفي (Employee ID)</label>
+        <input type="text" id="loginId" placeholder="مثال: HMA-001 أو HMA-ZAL-001" />
       </div>
-      <button type="button" class="btn btn-gold" onclick="verifyPin()">دخول إلى لوحة التحكم</button>
-    </section>
-
-    <!-- بوابة متابعة العميل (تفتح مباشرة دون PIN عند وجود ?code=HMA-XXXX) -->
-    <section id="clientPortal" class="card client-box" style="display: none;"></section>
-
-    <!-- لوحة الإدارة الرئيسية -->
-    <main id="adminPanel" style="display: none;">
-      <div class="stats-grid">
-        <div class="stat-card"><span class="num cyan" id="stTotal">0</span><span class="lbl">إجمالي العقود</span></div>
-        <div class="stat-card"><span class="num green" id="stActive">0</span><span class="lbl">قيد التنفيذ</span></div>
-        <div class="stat-card"><span class="num red" id="stExpiring">0</span><span class="lbl">تجديد قريب / منتهي</span></div>
-        <div class="stat-card"><span class="num gold" id="stRevenue">0 $</span><span class="lbl">إجمالي الإيرادات</span></div>
+      <div class="form-group">
+        <label>رمز الدخول السري (PIN)</label>
+        <input type="password" id="loginPin" placeholder="••••" maxlength="6" />
       </div>
+      <button class="btn btn-primary" id="loginBtn" onclick="handleLogin()">تسجيل الدخول الآمن</button>
 
-      <section class="card">
-        <h2>إضافة مشروع / استضافة / عقد توريد جديد</h2>
-        <div class="grid-2">
-          <div class="form-group">
-            <label>اسم العميل أو الجهة:</label>
-            <input type="text" id="cName" placeholder="مثال: مستشفى زالنجي / شركة الأمل">
-          </div>
-          <div class="form-group">
-            <label>رقم واتساب العميل (مع رمز الدولة):</label>
-            <input type="tel" id="cPhone" placeholder="مثال: 21891xxxxxxx">
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="form-group">
-            <label>نوع الخدمة / القطاع:</label>
-            <select id="cService">
-              <option value="تطوير موقع إلكتروني">تطوير موقع إلكتروني</option>
-              <option value="نظام إدارة برمجي مخصص">نظام إدارة برمجي مخصص</option>
-              <option value="استضافة سحابية + نطاق (.com)">استضافة سحابية + نطاق (.com)</option>
-              <option value="متجر إلكتروني متكامل">متجر إلكتروني متكامل</option>
-              <option value="عقد توريدات / أجهزة إلكترونية">عقد توريدات / أجهزة إلكترونية</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>اسم النطاق (Domain) أو المرجع:</label>
-            <input type="text" id="cDomain" placeholder="مثال: example.com أو رقم الفاتورة">
-          </div>
-        </div>
-
-        <div class="grid-3">
-          <div class="form-group">
-            <label>قيمة العقد ($):</label>
-            <input type="number" id="cPrice" value="250">
-          </div>
-          <div class="form-group">
-            <label>نسبة الإنجاز الحالية (%):</label>
-            <input type="number" id="cProgress" min="0" max="100" value="25">
-          </div>
-          <div class="form-group">
-            <label>تاريخ التجديد أو التسليم النهائي:</label>
-            <input type="date" id="cExpiry">
-          </div>
-        </div>
-
-        <button type="button" class="btn btn-gold" onclick="addProject()">حفظ العقد ومزامنته سحابياً</button>
-      </section>
-
-      <section class="card">
-        <div class="toolbar">
-          <h2>سجل العقود والاستضافات النشطة</h2>
-          <div class="tools-btns">
-            <button type="button" class="btn-sm btn-out" onclick="syncFromCloud()">تحديث من السحابة ↻</button>
-            <button type="button" class="btn-sm btn-green" onclick="exportBackup()">نسخة JSON</button>
-            <button type="button" class="btn-sm btn-red" onclick="lockAdmin()">قفل اللوحة 🔒</button>
-          </div>
-        </div>
-        <div class="form-group">
-          <input type="text" id="searchBox" placeholder="ابحث باسم العميل، النطاق، أو كود المشروع..." oninput="renderProjects()">
-        </div>
-        <div id="projectsList"></div>
-      </section>
-    </main>
+      <div class="cloud-status">● الخادم السحابي متصل ومفعّل (HMA Cloud DB 2026)</div>
+    </div>
   </div>
 
-  <script src="admin-engine.js"></script>
+  <!-- 2. واجهة النظام الرئيسية -->
+  <div id="appScreen" class="hidden">
+    <header>
+      <div class="header-brand">
+        <h1>HMA CLOUD OS</h1>
+        <span id="userBadge" class="badge-role"></span>
+        <span id="syncIndicator" style="font-size: 12px; color: var(--success);">● متصل بالسحابة الحية</span>
+      </div>
+      <div style="display: flex; gap: 10px; align-items: center;">
+        <button class="btn btn-cyan btn-sm" onclick="refreshAllData()">مزامنة البيانات ↻</button>
+        <button class="btn btn-sm" style="background:#334155; color:#fff;" onclick="logout()">خروج</button>
+      </div>
+    </header>
+
+    <div class="container">
+      <div class="alert-box">
+        <strong>تنبيه بروتوكول الخزينة (SOP-01):</strong> يُمنع البيع الآجل نهائياً. يجب إدخال رقم إشعار التحويل البنكي لكل عملية بيع وتوريد النقدية قبل 4:30 عصراً.
+      </div>
+
+      <!-- بطاقات المؤشرات الحية -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-title">إجمالي المبيعات (USD)</div>
+          <div class="kpi-value" id="kpiTotalSales">$0.00</div>
+          <div class="kpi-sub" id="kpiSalesCount">0 عملية مسجلة</div>
+        </div>
+        <div class="kpi-card cyan-accent">
+          <div class="kpi-title">العمولات المعلقة (قيد التسليم)</div>
+          <div class="kpi-value" id="kpiPendingComm">$0.00</div>
+          <div class="kpi-sub" style="color: var(--gold);">تُعتمد فور إغلاق الطلب</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">العمولات المعتمدة للصرف</div>
+          <div class="kpi-value" id="kpiApprovedComm">$0.00</div>
+          <div class="kpi-sub">مكتملة ومطابقة مالياً</div>
+        </div>
+        <div class="kpi-card cyan-accent ceo-only">
+          <div class="kpi-title">إجمالي المشتريات والتوريد</div>
+          <div class="kpi-value" id="kpiTotalProc">$0.00</div>
+          <div class="kpi-sub" style="color: var(--cyan);">التكلفة النهائية الواصلة</div>
+        </div>
+      </div>
+
+      <!-- التبويبات -->
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('salesTab', this)">1. المبيعات والعمولات (Sales_DB)</button>
+        <button class="tab-btn ceo-only" onclick="switchTab('procTab', this)">2. المشتريات والجودة (Procurement_DB)</button>
+        <button class="tab-btn ceo-only" onclick="switchTab('logTab', this)">3. الشحن واللوجستيات (Logistics_DB)</button>
+        <button class="tab-btn ceo-only" onclick="switchTab('staffTab', this)">4. الموظفون والصلاحيات (Staff_DB)</button>
+        <button class="tab-btn ceo-only" onclick="switchTab('auditTab', this)">5. سجل الرقابة الصارم (Audit_Log)</button>
+      </div>
+
+      <!-- تبويب المبيعات -->
+      <div id="salesTab" class="tab-content">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">+ تسجيل عملية بيع جديدة (نقدي / تحويل مؤكد)</div>
+          </div>
+          <div class="form-grid">
+            <div><label>اسم العميل / التاجر</label><input type="text" id="sCustomer" placeholder="الاسم الكامل"></div>
+            <div><label>الصنف / الموديل</label><input type="text" id="sProduct" placeholder="مثال: Samsung A15 + شاحن"></div>
+            <div><label>الكمية</label><input type="number" id="sQty" value="1" min="1"></div>
+            <div><label>إجمالي المبلغ (USD)</label><input type="number" id="sTotal" placeholder="0.00" step="0.01"></div>
+            <div><label>رقم إشعار التحويل / السند</label><input type="text" id="sPayRef" placeholder="مثال: BOK-984512"></div>
+          </div>
+          <button class="btn btn-primary" id="btnAddSale" style="max-width: 240px;" onclick="addSale()">حفظ العملية في السحابة</button>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">سجل عمليات البيع الحية</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>المرجع</th><th>التاريخ</th><th>المندوب</th><th>العميل</th><th>الصنف</th>
+                  <th>الكمية</th><th>القيمة ($)</th><th>العمولة ($)</th><th>إشعار الدفع</th><th>الحالة</th><th class="ceo-only">إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="salesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- تبويب المشتريات -->
+      <div id="procTab" class="tab-content hidden">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">+ تسجيل فاتورة توريد وفحص جودة</div></div>
+          <div class="form-grid">
+            <div><label>اسم المورد / المصدر</label><input type="text" id="pSupplier" placeholder="مورد دبي / ليبيا"></div>
+            <div><label>الأصناف الموردة</label><input type="text" id="pItem" placeholder="وصف الشحنة"></div>
+            <div><label>الكمية الإجمالية</label><input type="number" id="pQty" value="10"></div>
+            <div><label>التكلفة النهائية الواصلة ($)</label><input type="number" id="pCost" placeholder="0.00"></div>
+            <div><label>نطاق السيريال (IMEI Check)</label><input type="text" id="pImei" placeholder="تم الفحص بالفيديو"></div>
+          </div>
+          <button class="btn btn-primary" style="max-width: 240px;" onclick="addProcurement()">تسجيل فاتورة الشراء</button>
+        </div>
+        <div class="panel">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>رقم الدفعة</th><th>التاريخ</th><th>المورد</th><th>الأصناف</th><th>الكمية</th><th>التكلفة ($)</th><th>فحص IMEI</th><th>الحالة</th></tr></thead>
+              <tbody id="procTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- تبويب اللوجستيات -->
+      <div id="logTab" class="tab-content hidden">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">+ تسجيل حركة شحن وتوزيع</div></div>
+          <div class="form-grid">
+            <div><label>نقطة الانطلاق</label><input type="text" id="lOrigin" placeholder="ليبيا / الكفرة"></div>
+            <div><label>الوجهة المستهدفة</label><input type="text" id="lDest" placeholder="السودان / زالنجي"></div>
+            <div><label>شركة النقل / السائق</label><input type="text" id="lCarrier" placeholder="الاسم ورقم الهاتف"></div>
+            <div><label>رقم البوليصة / ملاحظات</label><input type="text" id="lTrack" placeholder="رقم التتبع"></div>
+          </div>
+          <button class="btn btn-primary" style="max-width: 240px;" onclick="addLogistics()">إضافة الشحنة للنظام</button>
+        </div>
+        <div class="panel">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>رقم الشحنة</th><th>التاريخ</th><th>من</th><th>إلى</th><th>الناقل</th><th>بيانات التتبع</th><th>الحالة</th></tr></thead>
+              <tbody id="logTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- تبويب الموظفين -->
+      <div id="staffTab" class="tab-content hidden">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">+ اعتماد موظف أو مندوب جديد</div></div>
+          <div class="form-grid">
+            <div><label>الكود الوظيفي</label><input type="text" id="stId" placeholder="HMA-ZAL-003"></div>
+            <div><label>الاسم الكامل</label><input type="text" id="stName" placeholder="الاسم الثلاثي"></div>
+            <div><label>الدور الوظيفي</label><select id="stRole"><option value="REP">مندوب ميداني (REP)</option><option value="ADMIN">إدارة / مالية (ADMIN)</option><option value="CEO">مدير عام (CEO)</option></select></div>
+            <div><label>رمز PIN (4 أرقام)</label><input type="text" id="stPin" maxlength="4" placeholder="1234"></div>
+            <div><label>نسبة العمولة (%)</label><input type="number" id="stRate" value="4.5" step="0.5"></div>
+          </div>
+          <button class="btn btn-primary" style="max-width: 240px;" onclick="addStaff()">حفظ وتفعيل الحساب</button>
+        </div>
+        <div class="panel">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>الكود الوظيفي</th><th>الاسم</th><th>المنصب</th><th>رمز PIN</th><th>نسبة العمولة</th><th>الحالة</th></tr></thead>
+              <tbody id="staffTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- تبويب سجل الرقابة -->
+      <div id="auditTab" class="tab-content hidden">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">سجل الرقابة الأمني غير القابل للتعديل (Audit_Log)</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>الوقت والتاريخ</th><th>الكود الوظيفي</th><th>اسم المستخدم</th><th>نوع الحركة</th><th>التفاصيل الدقيقة</th></tr></thead>
+              <tbody id="auditTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // رابط الخادم السحابي المدمج والمعتمد لشركة HMA Trading Co.
+    const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbxlBH8kx1GbA6-ETsnAXS4PuUbWbr_TDvnUmlQh7u5RkLpr9CI5dtSy0E5_GWgmgIIn/exec';
+    let currentUser = null;
+
+    async function callCloud(payload) {
+      const indicator = document.getElementById('syncIndicator');
+      if (indicator) { indicator.textContent = '↻ جاري المزامنة...'; indicator.style.color = '#FFB703'; }
+      try {
+        const res = await fetch(CLOUD_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (indicator) { indicator.textContent = '● متصل بالسحابة الحية'; indicator.style.color = '#10B981'; }
+        return data;
+      } catch (err) {
+        if (indicator) { indicator.textContent = '⚠ خطأ في الاتصال'; indicator.style.color = '#EF4444'; }
+        throw err;
+      }
+    }
+
+    async function handleLogin() {
+      const id = document.getElementById('loginId').value.trim().toUpperCase();
+      const pin = document.getElementById('loginPin').value.trim();
+      const btn = document.getElementById('loginBtn');
+      if (!id || !pin) return alert('يرجى إدخال الكود الوظيفي ورمز الدخول PIN');
+
+      btn.disabled = true;
+      btn.textContent = 'جاري التحقق من السحابة...';
+
+      try {
+        const data = await callCloud({ action: 'login', id, pin });
+        if (!data.success) {
+          alert(data.message || 'بيانات الدخول غير صحيحة');
+          btn.disabled = false;
+          btn.textContent = 'تسجيل الدخول الآمن';
+          return;
+        }
+        currentUser = data.user;
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('appScreen').classList.remove('hidden');
+        document.getElementById('userBadge').textContent = `${currentUser.name} (${currentUser.id})`;
+
+        document.querySelectorAll('.ceo-only').forEach(el => {
+          if (currentUser.role === 'REP') el.classList.add('hidden');
+          else el.classList.remove('hidden');
+        });
+
+        await refreshAllData();
+      } catch (e) {
+        alert('تعذر الاتصال بالخادم، تأكد من اتصال الإنترنت وحاول مرة أخرى.');
+        btn.disabled = false;
+        btn.textContent = 'تسجيل الدخول الآمن';
+      }
+    }
+
+    function logout() { location.reload(); }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.remove('hidden');
+      btn.classList.add('active');
+    }
+
+    async function refreshAllData() {
+      const data = await callCloud({ action: 'getAllData' });
+      if (!data.success) return;
+
+      const visibleSales = currentUser.role === 'REP'
+        ? data.sales.filter(s => s.RepID === currentUser.id)
+        : data.sales;
+
+      let totalSales = 0, pendingComm = 0, approvedComm = 0;
+      const salesBody = document.getElementById('salesTableBody');
+      salesBody.innerHTML = '';
+
+      visibleSales.slice().reverse().forEach(s => {
+        totalSales += Number(s.TotalUSD);
+        if (s.Status === 'مكتمل') approvedComm += Number(s.CommissionUSD);
+        else pendingComm += Number(s.CommissionUSD);
+
+        const statusClass = s.Status === 'مكتمل' ? 'status-done' : 'status-pending';
+        const actionBtn = (currentUser.role !== 'REP' && s.Status !== 'مكتمل')
+          ? `<button class="btn btn-cyan btn-sm" onclick="approveSale('${s.RefID}')">اعتماد ✓</button>` : '—';
+
+        salesBody.innerHTML += `<tr>
+          <td><strong>${s.RefID}</strong></td><td>${String(s.Date).split('T')[0]}</td><td>${s.RepName}</td><td>${s.Customer}</td>
+          <td>${s.Product}</td><td>${s.Qty}</td><td>$${Number(s.TotalUSD).toFixed(2)}</td>
+          <td style="color:var(--gold);font-weight:700;">$${Number(s.CommissionUSD).toFixed(2)}</td>
+          <td>${s.PaymentRef}</td><td><span class="status-pill ${statusClass}">${s.Status}</span></td>
+          <td class="ceo-only">${actionBtn}</td>
+        </tr>`;
+      });
+
+      document.getElementById('kpiTotalSales').textContent = `$${totalSales.toFixed(2)}`;
+      document.getElementById('kpiSalesCount').textContent = `${visibleSales.length} عملية مسجلة`;
+      document.getElementById('kpiPendingComm').textContent = `$${pendingComm.toFixed(2)}`;
+      document.getElementById('kpiApprovedComm').textContent = `$${approvedComm.toFixed(2)}`;
+
+      if (currentUser.role !== 'REP') {
+        const totalProc = data.procurement.reduce((acc, p) => acc + Number(p.LandedCostUSD), 0);
+        document.getElementById('kpiTotalProc').textContent = `$${totalProc.toFixed(2)}`;
+
+        document.getElementById('procTableBody').innerHTML = data.procurement.slice().reverse().map(p => `<tr>
+          <td>${p.BatchID}</td><td>${String(p.Date).split('T')[0]}</td><td>${p.Supplier}</td><td>${p.Item}</td>
+          <td>${p.Qty}</td><td>$${Number(p.LandedCostUSD).toFixed(2)}</td><td>${p.IMEI_Range}</td>
+          <td><span class="status-pill status-done">${p.Status}</span></td>
+        </tr>`).join('');
+
+        document.getElementById('logTableBody').innerHTML = data.logistics.slice().reverse().map(l => `<tr>
+          <td>${l.ShipmentID}</td><td>${String(l.Date).split('T')[0]}</td><td>${l.Origin}</td><td>${l.Destination}</td>
+          <td>${l.Carrier}</td><td>${l.TrackingInfo}</td><td><span class="status-pill status-pending">${l.Status}</span></td>
+        </tr>`).join('');
+
+        document.getElementById('staffTableBody').innerHTML = data.staff.map(st => `<tr>
+          <td><strong>${st.ID}</strong></td><td>${st.Name}</td><td>${st.Role}</td><td>${st.PIN}</td>
+          <td>${st.CommissionRate}%</td><td><span class="status-pill status-done">${st.Status}</span></td>
+        </tr>`).join('');
+
+        document.getElementById('auditTableBody').innerHTML = data.audit.map(a => `<tr>
+          <td style="direction:ltr;text-align:right;">${a.Timestamp}</td><td><strong>${a.UserID}</strong></td>
+          <td>${a.UserName}</td><td><span class="status-pill status-pending">${a.Action}</span></td><td>${a.Details}</td>
+        </tr>`).join('');
+      }
+    }
+
+    async function addSale() {
+      const customer = document.getElementById('sCustomer').value.trim();
+      const product = document.getElementById('sProduct').value.trim();
+      const qty = document.getElementById('sQty').value;
+      const totalUSD = parseFloat(document.getElementById('sTotal').value);
+      const paymentRef = document.getElementById('sPayRef').value.trim();
+
+      if (!customer || !product || !totalUSD || !paymentRef) return alert('يرجى تعبئة جميع الحقول وإرفاق رقم إشعار التحويل!');
+
+      const btn = document.getElementById('btnAddSale');
+      btn.disabled = true; btn.textContent = 'جاري الحفظ...';
+
+      const res = await callCloud({
+        action: 'addSale', repId: currentUser.id, repName: currentUser.name, rate: currentUser.rate,
+        customer, product, qty, totalUSD, paymentRef
+      });
+
+      btn.disabled = false; btn.textContent = 'حفظ العملية في السحابة';
+      if (res.success) {
+        document.getElementById('sCustomer').value = '';
+        document.getElementById('sProduct').value = '';
+        document.getElementById('sTotal').value = '';
+        document.getElementById('sPayRef').value = '';
+        await refreshAllData();
+      }
+    }
+
+    async function approveSale(refId) {
+      if (!confirm(`هل تؤكد استلام المبلغ واعتماد العمولة للطلب ${refId}؟`)) return;
+      await callCloud({ action: 'updateSaleStatus', refId, newStatus: 'مكتمل', userId: currentUser.id, userName: currentUser.name });
+      await refreshAllData();
+    }
+
+    async function addProcurement() {
+      const supplier = document.getElementById('pSupplier').value.trim();
+      const item = document.getElementById('pItem').value.trim();
+      const qty = document.getElementById('pQty').value;
+      const costUSD = document.getElementById('pCost').value;
+      const imei = document.getElementById('pImei').value.trim();
+      if (!supplier || !item || !costUSD) return alert('أكمل بيانات فاتورة الشراء');
+
+      await callCloud({ action: 'addProcurement', supplier, item, qty, costUSD, imei, userId: currentUser.id, userName: currentUser.name });
+      document.getElementById('pSupplier').value = ''; document.getElementById('pItem').value = ''; document.getElementById('pCost').value = '';
+      await refreshAllData();
+    }
+
+    async function addLogistics() {
+      const origin = document.getElementById('lOrigin').value.trim();
+      const destination = document.getElementById('lDest').value.trim();
+      const carrier = document.getElementById('lCarrier').value.trim();
+      const tracking = document.getElementById('lTrack').value.trim();
+      if (!origin || !destination) return alert('حدد نقطة الانطلاق والوجهة');
+
+      await callCloud({ action: 'addLogistics', origin, destination, carrier, tracking, userId: currentUser.id, userName: currentUser.name });
+      document.getElementById('lOrigin').value = ''; document.getElementById('lDest').value = '';
+      await refreshAllData();
+    }
+
+    async function addStaff() {
+      const id = document.getElementById('stId').value.trim().toUpperCase();
+      const name = document.getElementById('stName').value.trim();
+      const role = document.getElementById('stRole').value;
+      const pin = document.getElementById('stPin').value.trim();
+      const rate = document.getElementById('stRate').value;
+      if (!id || !name || !pin) return alert('أكمل بيانات الموظف');
+
+      await callCloud({ action: 'addStaff', id, name, role, pin, rate, userId: currentUser.id, userName: currentUser.name });
+      document.getElementById('stId').value = ''; document.getElementById('stName').value = ''; document.getElementById('stPin').value = '';
+      await refreshAllData();
+    }
+  </script>
 </body>
 </html>
