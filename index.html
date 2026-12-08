@@ -175,9 +175,9 @@
         <label>رمز الدخول السري (PIN)</label>
         <input type="password" id="loginPin" placeholder="••••" maxlength="6" />
       </div>
-      <button class="btn btn-primary" id="loginBtn" onclick="handleLogin()">تسجيل الدخول الآمن</button>
+      <button type="button" class="btn btn-primary" id="loginBtn">تسجيل الدخول الآمن</button>
 
-      <div class="cloud-status">● الخادم السحابي متصل ومفعّل (HMA Cloud DB v2.1)</div>
+      <div class="cloud-status">● الخادم السحابي متصل ومفعّل (HMA Cloud DB v2.2)</div>
     </div>
   </div>
 
@@ -190,8 +190,8 @@
         <span id="syncIndicator" style="font-size: 12px; color: var(--success);">● متصل بالسحابة الحية</span>
       </div>
       <div style="display: flex; gap: 10px; align-items: center;">
-        <button class="btn btn-cyan btn-sm" onclick="refreshAllData()">مزامنة البيانات ↻</button>
-        <button class="btn btn-sm" style="background:#334155; color:#fff;" onclick="logout()">خروج</button>
+        <button type="button" class="btn btn-cyan btn-sm" id="syncBtn">مزامنة البيانات ↻</button>
+        <button type="button" class="btn btn-sm" style="background:#334155; color:#fff;" id="logoutBtn">خروج</button>
       </div>
     </header>
 
@@ -226,11 +226,11 @@
 
       <!-- التبويبات -->
       <div class="tabs">
-        <button class="tab-btn active" id="tabBtnSales" onclick="switchTab('salesTab', this)">1. المبيعات والعمولات (Sales_DB)</button>
-        <button class="tab-btn proc-access" id="tabBtnProc" onclick="switchTab('procTab', this)">2. المشتريات والجودة (Procurement_DB)</button>
-        <button class="tab-btn proc-access" id="tabBtnLog" onclick="switchTab('logTab', this)">3. الشحن واللوجستيات (Logistics_DB)</button>
-        <button class="tab-btn ceo-strict" onclick="switchTab('staffTab', this)">4. الموظفون والصلاحيات (Staff_DB)</button>
-        <button class="tab-btn ceo-strict" onclick="switchTab('auditTab', this)">5. سجل الرقابة الصارم (Audit_Log)</button>
+        <button type="button" class="tab-btn active" id="tabBtnSales" data-tab="salesTab">1. المبيعات والعمولات (Sales_DB)</button>
+        <button type="button" class="tab-btn proc-access" id="tabBtnProc" data-tab="procTab">2. المشتريات والجودة (Procurement_DB)</button>
+        <button type="button" class="tab-btn proc-access" id="tabBtnLog" data-tab="logTab">3. الشحن واللوجستيات (Logistics_DB)</button>
+        <button type="button" class="tab-btn ceo-strict" id="tabBtnStaff" data-tab="staffTab">4. الموظفون والصلاحيات (Staff_DB)</button>
+        <button type="button" class="tab-btn ceo-strict" id="tabBtnAudit" data-tab="auditTab">5. سجل الرقابة الصارم (Audit_Log)</button>
       </div>
 
       <!-- تبويب المبيعات -->
@@ -246,7 +246,7 @@
             <div><label>إجمالي المبلغ (USD)</label><input type="number" id="sTotal" placeholder="0.00" step="0.01"></div>
             <div><label>رقم إشعار التحويل / السند</label><input type="text" id="sPayRef" placeholder="مثال: BOK-984512"></div>
           </div>
-          <button class="btn btn-primary" id="btnAddSale" style="max-width: 240px;" onclick="addSale()">حفظ العملية في السحابة</button>
+          <button type="button" class="btn btn-primary" id="btnAddSale" style="max-width: 240px;">حفظ العملية في السحابة</button>
         </div>
 
         <div class="panel">
@@ -276,7 +276,7 @@
             <div><label>التكلفة النهائية الواصلة ($)</label><input type="number" id="pCost" placeholder="0.00"></div>
             <div><label>نطاق السيريال (IMEI Check)</label><input type="text" id="pImei" placeholder="تم الفحص بالفيديو"></div>
           </div>
-          <button class="btn btn-primary" style="max-width: 240px;" onclick="addProcurement()">تسجيل فاتورة الشراء</button>
+          <button type="button" class="btn btn-primary" id="btnAddProc" style="max-width: 240px;">تسجيل فاتورة الشراء</button>
         </div>
         <div class="panel">
           <div class="table-wrap">
@@ -298,7 +298,7 @@
             <div><label>شركة النقل / السائق</label><input type="text" id="lCarrier" placeholder="الاسم ورقم الهاتف"></div>
             <div><label>رقم البوليصة / ملاحظات</label><input type="text" id="lTrack" placeholder="رقم التتبع"></div>
           </div>
-          <button class="btn btn-primary" style="max-width: 240px;" onclick="addLogistics()">إضافة الشحنة للنظام</button>
+          <button type="button" class="btn btn-primary" id="btnAddLog" style="max-width: 240px;">إضافة الشحنة للنظام</button>
         </div>
         <div class="panel">
           <div class="table-wrap">
@@ -328,7 +328,7 @@
             <div><label>رمز PIN (4 أرقام)</label><input type="text" id="stPin" maxlength="4" placeholder="1234"></div>
             <div><label>نسبة العمولة (%)</label><input type="number" id="stRate" value="4.5" step="0.5"></div>
           </div>
-          <button class="btn btn-primary" style="max-width: 240px;" onclick="addStaff()">حفظ وتفعيل الحساب</button>
+          <button type="button" class="btn btn-primary" id="btnAddStaff" style="max-width: 240px;">حفظ وتفعيل الحساب</button>
         </div>
         <div class="panel">
           <div class="table-wrap">
@@ -412,8 +412,8 @@
       </div>
 
       <div class="modal-actions no-print">
-        <button class="btn btn-primary" onclick="window.print()">طباعة / حفظ كملف PDF 🖨️</button>
-        <button class="btn" style="background: #E2E8F0; color: #0F172A;" onclick="closeInvoice()">إغلاق</button>
+        <button type="button" class="btn btn-primary" id="printInvBtn">طباعة / حفظ كملف PDF 🖨️</button>
+        <button type="button" class="btn" style="background: #E2E8F0; color: #0F172A;" id="closeInvBtn">إغلاق</button>
       </div>
     </div>
   </div>
@@ -441,18 +441,24 @@
     }
 
     async function handleLogin() {
-      const id = document.getElementById('loginId').value.trim().toUpperCase();
-      const pin = document.getElementById('loginPin').value.trim();
+      const idInput = document.getElementById('loginId');
+      const pinInput = document.getElementById('loginPin');
       const btn = document.getElementById('loginBtn');
-      if (!id || !pin) return alert('يرجى إدخال الكود الوظيفي ورمز الدخول PIN');
+      const id = idInput.value.trim().toUpperCase();
+      const pin = pinInput.value.trim();
+
+      if (!id || !pin) {
+        alert('يرجى إدخال الكود الوظيفي ورمز الدخول PIN');
+        return;
+      }
 
       btn.disabled = true;
       btn.textContent = 'جاري التحقق من السحابة...';
 
       try {
-        const data = await callCloud({ action: 'login', id, pin });
-        if (!data.success) {
-          alert(data.message || 'بيانات الدخول غير صحيحة');
+        const data = await callCloud({ action: 'login', id: id, pin: pin });
+        if (!data || !data.success) {
+          alert((data && data.message) ? data.message : 'بيانات الدخول غير صحيحة');
           btn.disabled = false;
           btn.textContent = 'تسجيل الدخول الآمن';
           return;
@@ -472,45 +478,40 @@
     }
 
     function applyRolePermissions(role) {
-      const isCEO = (role === 'CEO' || role === 'ADMIN');
-      const isPROC = (role === 'PROC');
-      const isREP = (role === 'REP');
+      const cleanRole = String(role || '').trim().toUpperCase();
+      const isCEO = (cleanRole === 'CEO' || cleanRole === 'ADMIN');
+      const isPROC = (cleanRole === 'PROC');
 
-      // 1. العناصر الحصرية للمدير العام فقط (الموظفون، سجل الرقابة، اعتماد المبيعات)
       document.querySelectorAll('.ceo-strict').forEach(el => {
         el.classList.toggle('hidden', !isCEO);
       });
 
-      // 2. عناصر المشتريات واللوجستيات (متاحة للمدير العام ومدير المشتريات فقط)
       document.querySelectorAll('.proc-access').forEach(el => {
         el.classList.toggle('hidden', !(isCEO || isPROC));
       });
 
-      // 3. نموذج إدخال المبيعات وبطاقات العمولات (تُخفى عن مدير المشتريات ليبقى اطلاعه على جدول المبيعات للمتابعة فقط)
       document.querySelectorAll('.sales-entry-panel, .rep-comm-card').forEach(el => {
         el.classList.toggle('hidden', isPROC);
       });
 
-      // 4. فتح تبويب المشتريات تلقائياً لمدير المشتريات عند الدخول
       if (isPROC) {
         switchTab('procTab', document.getElementById('tabBtnProc'));
       }
     }
 
-    function logout() { location.reload(); }
-
     function switchTab(tabId, btn) {
       document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(tabId).classList.remove('hidden');
+      const target = document.getElementById(tabId);
+      if (target) target.classList.remove('hidden');
       if (btn) btn.classList.add('active');
     }
 
     async function refreshAllData() {
       const data = await callCloud({ action: 'getAllData' });
-      if (!data.success) return;
+      if (!data || !data.success) return;
 
-      const role = currentUser.role;
+      const role = String(currentUser.role || '').trim().toUpperCase();
       const isCEO = (role === 'CEO' || role === 'ADMIN');
       const isPROC = (role === 'PROC');
 
@@ -524,20 +525,20 @@
       salesBody.innerHTML = '';
 
       visibleSales.slice().reverse().forEach(s => {
-        totalSales += Number(s.TotalUSD);
-        if (s.Status === 'مكتمل') approvedComm += Number(s.CommissionUSD);
-        else pendingComm += Number(s.CommissionUSD);
+        totalSales += Number(s.TotalUSD || 0);
+        if (s.Status === 'مكتمل') approvedComm += Number(s.CommissionUSD || 0);
+        else pendingComm += Number(s.CommissionUSD || 0);
 
         const statusClass = s.Status === 'مكتمل' ? 'status-done' : 'status-pending';
         const actionBtn = (isCEO && s.Status !== 'مكتمل')
-          ? `<button class="btn btn-cyan btn-sm" onclick="approveSale('${s.RefID}')">اعتماد ✓</button>` : '—';
+          ? `<button type="button" class="btn btn-cyan btn-sm" onclick="approveSale('${s.RefID}')">اعتماد ✓</button>` : '—';
 
         salesBody.innerHTML += `<tr>
           <td><strong>${s.RefID}</strong></td><td>${String(s.Date).split('T')[0]}</td><td>${s.RepName}</td><td>${s.Customer}</td>
           <td>${s.Product}</td><td>${s.Qty}</td><td>$${Number(s.TotalUSD).toFixed(2)}</td>
           <td style="color:var(--gold);font-weight:700;">$${Number(s.CommissionUSD).toFixed(2)}</td>
           <td>${s.PaymentRef}</td><td><span class="status-pill ${statusClass}">${s.Status}</span></td>
-          <td><button class="btn btn-gold btn-sm" onclick="openInvoice('${s.RefID}')">فاتورة 🖨️</button></td>
+          <td><button type="button" class="btn btn-gold btn-sm" onclick="openInvoice('${s.RefID}')">فاتورة 🖨️</button></td>
           <td class="ceo-strict ${!isCEO ? 'hidden' : ''}">${actionBtn}</td>
         </tr>`;
       });
@@ -548,28 +549,32 @@
       document.getElementById('kpiApprovedComm').textContent = `$${approvedComm.toFixed(2)}`;
 
       if (isCEO || isPROC) {
-        const totalProc = data.procurement.reduce((acc, p) => acc + Number(p.LandedCostUSD), 0);
+        const procList = data.procurement || [];
+        const logList = data.logistics || [];
+        const totalProc = procList.reduce((acc, p) => acc + Number(p.LandedCostUSD || 0), 0);
         document.getElementById('kpiTotalProc').textContent = `$${totalProc.toFixed(2)}`;
 
-        document.getElementById('procTableBody').innerHTML = data.procurement.slice().reverse().map(p => `<tr>
+        document.getElementById('procTableBody').innerHTML = procList.slice().reverse().map(p => `<tr>
           <td>${p.BatchID}</td><td>${String(p.Date).split('T')[0]}</td><td>${p.Supplier}</td><td>${p.Item}</td>
           <td>${p.Qty}</td><td>$${Number(p.LandedCostUSD).toFixed(2)}</td><td>${p.IMEI_Range}</td>
           <td><span class="status-pill status-done">${p.Status}</span></td>
         </tr>`).join('');
 
-        document.getElementById('logTableBody').innerHTML = data.logistics.slice().reverse().map(l => `<tr>
+        document.getElementById('logTableBody').innerHTML = logList.slice().reverse().map(l => `<tr>
           <td>${l.ShipmentID}</td><td>${String(l.Date).split('T')[0]}</td><td>${l.Origin}</td><td>${l.Destination}</td>
           <td>${l.Carrier}</td><td>${l.TrackingInfo}</td><td><span class="status-pill status-pending">${l.Status}</span></td>
         </tr>`).join('');
       }
 
       if (isCEO) {
-        document.getElementById('staffTableBody').innerHTML = data.staff.map(st => `<tr>
+        const staffList = data.staff || [];
+        const auditList = data.audit || [];
+        document.getElementById('staffTableBody').innerHTML = staffList.map(st => `<tr>
           <td><strong>${st.ID}</strong></td><td>${st.Name}</td><td>${st.Role}</td><td>${st.PIN}</td>
           <td>${st.CommissionRate}%</td><td><span class="status-pill status-done">${st.Status}</span></td>
         </tr>`).join('');
 
-        document.getElementById('auditTableBody').innerHTML = data.audit.map(a => `<tr>
+        document.getElementById('auditTableBody').innerHTML = auditList.map(a => `<tr>
           <td style="direction:ltr;text-align:right;">${a.Timestamp}</td><td><strong>${a.UserID}</strong></td>
           <td>${a.UserName}</td><td><span class="status-pill status-pending">${a.Action}</span></td><td>${a.Details}</td>
         </tr>`).join('');
@@ -603,7 +608,10 @@
       const totalUSD = parseFloat(document.getElementById('sTotal').value);
       const paymentRef = document.getElementById('sPayRef').value.trim();
 
-      if (!customer || !product || !totalUSD || !paymentRef) return alert('يرجى تعبئة جميع الحقول وإرفاق رقم إشعار التحويل!');
+      if (!customer || !product || !totalUSD || !paymentRef) {
+        alert('يرجى تعبئة جميع الحقول وإرفاق رقم إشعار التحويل!');
+        return;
+      }
 
       const btn = document.getElementById('btnAddSale');
       btn.disabled = true; btn.textContent = 'جاري الحفظ...';
@@ -614,11 +622,81 @@
       });
 
       btn.disabled = false; btn.textContent = 'حفظ العملية في السحابة';
-      if (res.success) {
+      if (res && res.success) {
         document.getElementById('sCustomer').value = '';
         document.getElementById('sProduct').value = '';
         document.getElementById('sTotal').value = '';
         document.getElementById('sPayRef').value = '';
         await refreshAllData();
         if (res.refId) openInvoice(res.refId);
-      
+      }
+    }
+
+    async function approveSale(refId) {
+      if (!confirm(`هل تؤكد استلام المبلغ واعتماد العمولة للطلب ${refId}؟`)) return;
+      await callCloud({ action: 'updateSaleStatus', refId, newStatus: 'مكتمل', userId: currentUser.id, userName: currentUser.name });
+      await refreshAllData();
+    }
+
+    async function addProcurement() {
+      const supplier = document.getElementById('pSupplier').value.trim();
+      const item = document.getElementById('pItem').value.trim();
+      const qty = document.getElementById('pQty').value;
+      const costUSD = document.getElementById('pCost').value;
+      const imei = document.getElementById('pImei').value.trim();
+      if (!supplier || !item || !costUSD) return alert('أكمل بيانات فاتورة الشراء');
+
+      await callCloud({ action: 'addProcurement', supplier, item, qty, costUSD, imei, userId: currentUser.id, userName: currentUser.name });
+      document.getElementById('pSupplier').value = ''; document.getElementById('pItem').value = ''; document.getElementById('pCost').value = '';
+      await refreshAllData();
+    }
+
+    async function addLogistics() {
+      const origin = document.getElementById('lOrigin').value.trim();
+      const destination = document.getElementById('lDest').value.trim();
+      const carrier = document.getElementById('lCarrier').value.trim();
+      const tracking = document.getElementById('lTrack').value.trim();
+      if (!origin || !destination) return alert('حدد نقطة الانطلاق والوجهة');
+
+      await callCloud({ action: 'addLogistics', origin, destination, carrier, tracking, userId: currentUser.id, userName: currentUser.name });
+      document.getElementById('lOrigin').value = ''; document.getElementById('lDest').value = '';
+      await refreshAllData();
+    }
+
+    async function addStaff() {
+      const id = document.getElementById('stId').value.trim().toUpperCase();
+      const name = document.getElementById('stName').value.trim();
+      const role = document.getElementById('stRole').value;
+      const pin = document.getElementById('stPin').value.trim();
+      const rate = document.getElementById('stRate').value;
+      if (!id || !name || !pin) return alert('أكمل بيانات الموظف');
+
+      await callCloud({ action: 'addStaff', id, name, role, pin, rate, userId: currentUser.id, userName: currentUser.name });
+      document.getElementById('stId').value = ''; document.getElementById('stName').value = ''; document.getElementById('stPin').value = '';
+      await refreshAllData();
+    }
+
+    // ربط الأحداث بأمان بعد تحميل الصفحة بالكامل
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('loginBtn').addEventListener('click', handleLogin);
+      document.getElementById('loginPin').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') handleLogin();
+      });
+      document.getElementById('syncBtn').addEventListener('click', refreshAllData);
+      document.getElementById('logoutBtn').addEventListener('click', () => location.reload());
+      document.getElementById('btnAddSale').addEventListener('click', addSale);
+      document.getElementById('btnAddProc').addEventListener('click', addProcurement);
+      document.getElementById('btnAddLog').addEventListener('click', addLogistics);
+      document.getElementById('btnAddStaff').addEventListener('click', addStaff);
+      document.getElementById('printInvBtn').addEventListener('click', () => window.print());
+      document.getElementById('closeInvBtn').addEventListener('click', closeInvoice);
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchTab(btn.getAttribute('data-tab'), btn);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
