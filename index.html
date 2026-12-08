@@ -128,7 +128,7 @@
       </div>
       <button class="btn btn-primary" id="loginBtn" onclick="handleLogin()">تسجيل الدخول الآمن</button>
 
-      <div class="cloud-status">● الخادم السحابي متصل ومفعّل (HMA Cloud DB 2026)</div>
+      <div class="cloud-status">● الخادم السحابي متصل ومفعّل (HMA Cloud DB v2)</div>
     </div>
   </div>
 
@@ -300,25 +300,24 @@
   </div>
 
   <script>
-    // رابط الخادم السحابي المدمج والمعتمد لشركة HMA Trading Co.
-    const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbxlBH8kx1GbA6-ETsnAXS4PuUbWbr_TDvnUmlQh7u5RkLpr9CI5dtSy0E5_GWgmgIIn/exec';
+    // الرابط السحابي الجديد والمحدث لشركة HMA Trading Co.
+    const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbxGWkMDpT6zbNoTTX7hsaD2agsjDDwQkVdIHuDAFkUzbX_T1Wyh5lpYlSsksyyI-_qH/exec';
     let currentUser = null;
 
     async function callCloud(payload) {
       const indicator = document.getElementById('syncIndicator');
       if (indicator) { indicator.textContent = '↻ جاري المزامنة...'; indicator.style.color = '#FFB703'; }
       try {
-        const params = new URLSearchParams();
-        for (const [key, val] of Object.entries(payload)) {
-          params.append(key, val);
-        }
-        const url = `${CLOUD_API_URL}?${params.toString()}`;
-        const res = await fetch(url, { method: 'GET', redirect: 'follow' });
-        const data = await res.json();
+        const params = new URLSearchParams(payload);
+        const url = `${CLOUD_API_URL}?${params.toString()}&_t=${Date.now()}`;
+        const res = await fetch(url);
+        const text = await res.text();
+        const data = JSON.parse(text);
         if (indicator) { indicator.textContent = '● متصل بالسحابة الحية'; indicator.style.color = '#10B981'; }
         return data;
       } catch (err) {
         if (indicator) { indicator.textContent = '⚠ خطأ في الاتصال'; indicator.style.color = '#EF4444'; }
+        console.error('Cloud Error:', err);
         throw err;
       }
     }
