@@ -308,11 +308,12 @@
       const indicator = document.getElementById('syncIndicator');
       if (indicator) { indicator.textContent = '↻ جاري المزامنة...'; indicator.style.color = '#FFB703'; }
       try {
-        const res = await fetch(CLOUD_API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
+        const params = new URLSearchParams();
+        for (const [key, val] of Object.entries(payload)) {
+          params.append(key, val);
+        }
+        const url = `${CLOUD_API_URL}?${params.toString()}`;
+        const res = await fetch(url, { method: 'GET', redirect: 'follow' });
         const data = await res.json();
         if (indicator) { indicator.textContent = '● متصل بالسحابة الحية'; indicator.style.color = '#10B981'; }
         return data;
