@@ -45,7 +45,7 @@
     }
     .btn-primary { background: linear-gradient(135deg, var(--gold), #d97706); color: #0A0E1A; }
     .btn-primary:hover { filter: brightness(1.08); }
-    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-cyan { background: var(--cyan); color: #0A0E1A; }
     .btn-gold { background: var(--gold); color: #0A0E1A; }
     .btn-sm { padding: 5px 10px; font-size: 12px; width: auto; border-radius: 6px; }
@@ -171,7 +171,7 @@
       </div>
       <button type="button" class="btn btn-primary" id="loginBtn">تسجيل الدخول الآمن</button>
 
-      <div class="cloud-status">● الخادم السحابي متصل ومفعّل (HMA Cloud DB v3.2)</div>
+      <div class="cloud-status">● الخادم السحابي متصل ومفعّل (HMA Cloud DB v3.3)</div>
     </div>
   </div>
 
@@ -486,6 +486,7 @@
       const btn = document.getElementById('loginBtn');
 
       if (!id || !pin) return alert('يرجى إدخال الكود الوظيفي ورمز الدخول PIN');
+      if (btn.disabled) return;
 
       btn.disabled = true;
       btn.textContent = 'جاري التحقق من السحابة...';
@@ -543,91 +544,97 @@
     }
 
     async function refreshAllData() {
-      const data = await callCloud({ action: 'getAllData' });
-      if (!data || !data.success) return;
+      const syncBtn = document.getElementById('syncBtn');
+      if (syncBtn) syncBtn.disabled = true;
+      try {
+        const data = await callCloud({ action: 'getAllData' });
+        if (!data || !data.success) return;
 
-      const role = String(currentUser.role || '').trim().toUpperCase();
-      const isCEO = (role === 'CEO' || role === 'ADMIN');
-      const isPROC = (role === 'PROC');
+        const role = String(currentUser.role || '').trim().toUpperCase();
+        const isCEO = (role === 'CEO' || role === 'ADMIN');
+        const isPROC = (role === 'PROC');
 
-      cachedSales = data.sales || [];
-      const visibleSales = (role === 'REP')
-        ? cachedSales.filter(s => s.RepID === currentUser.id)
-        : cachedSales;
+        cachedSales = data.sales || [];
+        const visibleSales = (role === 'REP')
+          ? cachedSales.filter(s => s.RepID === currentUser.id)
+          : cachedSales;
 
-      let totalSales = 0, pendingComm = 0, approvedComm = 0;
-      const salesBody = document.getElementById('salesTableBody');
-      salesBody.innerHTML = '';
+        let totalSales = 0, pendingComm = 0, approvedComm = 0;
+        const salesBody = document.getElementById('salesTableBody');
+        salesBody.innerHTML = '';
 
-      visibleSales.slice().reverse().forEach(s => {
-        totalSales += Number(s.TotalUSD || 0);
-        if (s.Status === 'مكتمل') approvedComm += Number(s.CommissionUSD || 0);
-        else pendingComm += Number(s.CommissionUSD || 0);
+        visibleSales.slice().reverse().forEach(s => {
+          totalSales += Number(s.TotalUSD || 0);
+          if (s.Status === 'مكتمل') approvedComm += Number(s.CommissionUSD || 0);
+          else pendingComm += Number(s.CommissionUSD || 0);
 
-        const statusClass = s.Status === 'مكتمل' ? 'status-done' : 'status-pending';
-        const actionBtn = (isCEO && s.Status !== 'مكتمل')
-          ? `<button type="button" class="btn btn-cyan btn-sm" onclick="approveSale('${s.RefID}')">اعتماد ✓</button>` : '—';
+          const statusClass = s.Status === 'مكتمل' ? 'status-done' : 'status-pending';
+          const actionBtn = (isCEO && s.Status !== 'مكتمل')
+            ? `<button type="button" class="btn btn-cyan btn-sm" onclick="approveSale('${s.RefID}', this)">اعتماد ✓</button>` : '—';
 
-        salesBody.innerHTML += `<tr>
-          <td><strong>${s.RefID}</strong></td><td>${String(s.Date).split('T')[0]}</td><td>${s.RepName}</td><td>${s.Customer}</td>
-          <td>${s.Product}</td><td>${s.Qty}</td><td>$${Number(s.TotalUSD).toFixed(2)}</td>
-          <td style="color:var(--gold);font-weight:700;">$${Number(s.CommissionUSD).toFixed(2)}</td>
-          <td>${s.PaymentRef}</td><td><span class="status-pill ${statusClass}">${s.Status}</span></td>
-          <td><button type="button" class="btn btn-gold btn-sm" onclick="openInvoice('${s.RefID}')">فاتورة 🖨️</button></td>
-          <td class="ceo-strict ${!isCEO ? 'hidden' : ''}">${actionBtn}</td>
-        </tr>`;
-      });
+          salesBody.innerHTML += `<tr>
+            <td><strong>${s.RefID}</strong></td><td>${String(s.Date).split('T')[0]}</td><td>${s.RepName}</td><td>${s.Customer}</td>
+            <td>${s.Product}</td><td>${s.Qty}</td><td>$${Number(s.TotalUSD).toFixed(2)}</td>
+            <td style="color:var(--gold);font-weight:700;">$${Number(s.CommissionUSD).toFixed(2)}</td>
+            <td>${s.PaymentRef}</td><td><span class="status-pill ${statusClass}">${s.Status}</span></td>
+            <td><button type="button" class="btn btn-gold btn-sm" onclick="openInvoice('${s.RefID}')">فاتورة 🖨️</button></td>
+            <td class="ceo-strict ${!isCEO ? 'hidden' : ''}">${actionBtn}</td>
+          </tr>`;
+        });
 
-      document.getElementById('kpiTotalSales').textContent = `$${totalSales.toFixed(2)}`;
-      document.getElementById('kpiSalesCount').textContent = `${visibleSales.length} عملية مسجلة`;
-      document.getElementById('kpiPendingComm').textContent = `$${pendingComm.toFixed(2)}`;
-      document.getElementById('kpiApprovedComm').textContent = `$${approvedComm.toFixed(2)}`;
+        document.getElementById('kpiTotalSales').textContent = `$${totalSales.toFixed(2)}`;
+        document.getElementById('kpiSalesCount').textContent = `${visibleSales.length} عملية مسجلة`;
+        document.getElementById('kpiPendingComm').textContent = `$${pendingComm.toFixed(2)}`;
+        document.getElementById('kpiApprovedComm').textContent = `$${approvedComm.toFixed(2)}`;
 
-      const expList = data.expenses || [];
-      const visibleExp = isCEO ? expList : expList.filter(ex => ex.UserID === currentUser.id);
-      document.getElementById('expTableBody').innerHTML = visibleExp.slice().reverse().map(ex => {
-        const stClass = ex.Status === 'معتمد للصرف' ? 'status-done' : 'status-pending';
-        const appBtn = (isCEO && ex.Status !== 'معتمد للصرف')
-          ? `<button type="button" class="btn btn-cyan btn-sm" onclick="approveExpense('${ex.ExpID}')">اعتماد الصرف ✓</button>` : '—';
-        return `<tr>
-          <td><strong>${ex.ExpID}</strong></td><td>${String(ex.Date).split('T')[0]}</td><td>${ex.UserName}</td>
-          <td>${ex.Category}</td><td>${ex.Description}</td>
-          <td style="color:var(--gold);font-weight:700;">${ex.Amount} ${ex.Currency}</td>
-          <td>${ex.ReceiptRef}</td><td><span class="status-pill ${stClass}">${ex.Status}</span></td>
-          <td class="ceo-strict ${!isCEO ? 'hidden' : ''}">${appBtn}</td>
-        </tr>`;
-      }).join('');
+        const expList = data.expenses || [];
+        const visibleExp = isCEO ? expList : expList.filter(ex => ex.UserID === currentUser.id);
+        document.getElementById('expTableBody').innerHTML = visibleExp.slice().reverse().map(ex => {
+          const stClass = ex.Status === 'معتمد للصرف' ? 'status-done' : 'status-pending';
+          const appBtn = (isCEO && ex.Status !== 'معتمد للصرف')
+            ? `<button type="button" class="btn btn-cyan btn-sm" onclick="approveExpense('${ex.ExpID}', this)">اعتماد الصرف ✓</button>` : '—';
+          return `<tr>
+            <td><strong>${ex.ExpID}</strong></td><td>${String(ex.Date).split('T')[0]}</td><td>${ex.UserName}</td>
+            <td>${ex.Category}</td><td>${ex.Description}</td>
+            <td style="color:var(--gold);font-weight:700;">${ex.Amount} ${ex.Currency}</td>
+            <td>${ex.ReceiptRef}</td><td><span class="status-pill ${stClass}">${ex.Status}</span></td>
+            <td class="ceo-strict ${!isCEO ? 'hidden' : ''}">${appBtn}</td>
+          </tr>`;
+        }).join('');
 
-      if (isCEO || isPROC) {
-        const procList = data.procurement || [];
-        const logList = data.logistics || [];
-        const totalProc = procList.reduce((acc, p) => acc + Number(p.LandedCostUSD || 0), 0);
-        document.getElementById('kpiTotalProc').textContent = `$${totalProc.toFixed(2)}`;
+        if (isCEO || isPROC) {
+          const procList = data.procurement || [];
+          const logList = data.logistics || [];
+          const totalProc = procList.reduce((acc, p) => acc + Number(p.LandedCostUSD || 0), 0);
+          document.getElementById('kpiTotalProc').textContent = `$${totalProc.toFixed(2)}`;
 
-        document.getElementById('procTableBody').innerHTML = procList.slice().reverse().map(p => `<tr>
-          <td>${p.BatchID}</td><td>${String(p.Date).split('T')[0]}</td><td>${p.Supplier}</td><td>${p.Item}</td>
-          <td>${p.Qty}</td><td>$${Number(p.LandedCostUSD).toFixed(2)}</td><td>${p.IMEI_Range}</td>
-          <td><span class="status-pill status-done">${p.Status}</span></td>
-        </tr>`).join('');
+          document.getElementById('procTableBody').innerHTML = procList.slice().reverse().map(p => `<tr>
+            <td>${p.BatchID}</td><td>${String(p.Date).split('T')[0]}</td><td>${p.Supplier}</td><td>${p.Item}</td>
+            <td>${p.Qty}</td><td>$${Number(p.LandedCostUSD).toFixed(2)}</td><td>${p.IMEI_Range}</td>
+            <td><span class="status-pill status-done">${p.Status}</span></td>
+          </tr>`).join('');
 
-        document.getElementById('logTableBody').innerHTML = logList.slice().reverse().map(l => `<tr>
-          <td>${l.ShipmentID}</td><td>${String(l.Date).split('T')[0]}</td><td>${l.Origin}</td><td>${l.Destination}</td>
-          <td>${l.Carrier}</td><td>${l.TrackingInfo}</td><td><span class="status-pill status-pending">${l.Status}</span></td>
-        </tr>`).join('');
-      }
+          document.getElementById('logTableBody').innerHTML = logList.slice().reverse().map(l => `<tr>
+            <td>${l.ShipmentID}</td><td>${String(l.Date).split('T')[0]}</td><td>${l.Origin}</td><td>${l.Destination}</td>
+            <td>${l.Carrier}</td><td>${l.TrackingInfo}</td><td><span class="status-pill status-pending">${l.Status}</span></td>
+          </tr>`).join('');
+        }
 
-      if (isCEO) {
-        const staffList = data.staff || [];
-        const auditList = data.audit || [];
-        document.getElementById('staffTableBody').innerHTML = staffList.map(st => `<tr>
-          <td><strong>${st.ID}</strong></td><td>${st.Name}</td><td>${st.Role}</td><td>${st.PIN}</td>
-          <td>${st.CommissionRate}%</td><td><span class="status-pill status-done">${st.Status}</span></td>
-        </tr>`).join('');
+        if (isCEO) {
+          const staffList = data.staff || [];
+          const auditList = data.audit || [];
+          document.getElementById('staffTableBody').innerHTML = staffList.map(st => `<tr>
+            <td><strong>${st.ID}</strong></td><td>${st.Name}</td><td>${st.Role}</td><td>${st.PIN}</td>
+            <td>${st.CommissionRate}%</td><td><span class="status-pill status-done">${st.Status}</span></td>
+          </tr>`).join('');
 
-        document.getElementById('auditTableBody').innerHTML = auditList.map(a => `<tr>
-          <td style="direction:ltr;text-align:right;">${a.Timestamp}</td><td><strong>${a.UserID}</strong></td>
-          <td>${a.UserName}</td><td><span class="status-pill status-pending">${a.Action}</span></td><td>${a.Details}</td>
-        </tr>`).join('');
+          document.getElementById('auditTableBody').innerHTML = auditList.map(a => `<tr>
+            <td style="direction:ltr;text-align:right;">${a.Timestamp}</td><td><strong>${a.UserID}</strong></td>
+            <td>${a.UserName}</td><td><span class="status-pill status-pending">${a.Action}</span></td><td>${a.Details}</td>
+          </tr>`).join('');
+        }
+      } finally {
+        if (syncBtn) syncBtn.disabled = false;
       }
     }
 
@@ -652,6 +659,9 @@
     }
 
     async function addSale() {
+      const btn = document.getElementById('btnAddSale');
+      if (btn.disabled) return;
+
       const customer = document.getElementById('sCustomer').value.trim();
       const product = document.getElementById('sProduct').value.trim();
       const qty = document.getElementById('sQty').value;
@@ -660,32 +670,48 @@
 
       if (!customer || !product || !totalUSD || !paymentRef) return alert('يرجى تعبئة جميع الحقول وإرفاق رقم إشعار التحويل!');
 
-      const btn = document.getElementById('btnAddSale');
-      btn.disabled = true; btn.textContent = 'جاري الحفظ...';
+      btn.disabled = true;
+      btn.textContent = 'جاري الحفظ...';
 
-      const res = await callCloud({
-        action: 'addSale', repId: currentUser.id, repName: currentUser.name, rate: currentUser.rate,
-        customer, product, qty, totalUSD, paymentRef
-      });
+      try {
+        const res = await callCloud({
+          action: 'addSale', repId: currentUser.id, repName: currentUser.name, rate: currentUser.rate,
+          customer, product, qty, totalUSD, paymentRef
+        });
 
-      btn.disabled = false; btn.textContent = 'حفظ العملية في السحابة';
-      if (res && res.success) {
-        document.getElementById('sCustomer').value = '';
-        document.getElementById('sProduct').value = '';
-        document.getElementById('sTotal').value = '';
-        document.getElementById('sPayRef').value = '';
-        await refreshAllData();
-        if (res.refId) openInvoice(res.refId);
+        if (res && res.success) {
+          document.getElementById('sCustomer').value = '';
+          document.getElementById('sProduct').value = '';
+          document.getElementById('sTotal').value = '';
+          document.getElementById('sPayRef').value = '';
+          await refreshAllData();
+          if (res.refId) openInvoice(res.refId);
+        }
+      } catch (e) {
+        alert('حدث خطأ أثناء حفظ العملية، يرجى المحاولة مرة أخرى.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'حفظ العملية في السحابة';
       }
     }
 
-    async function approveSale(refId) {
+    async function approveSale(refId, btnEl) {
+      if (btnEl && btnEl.disabled) return;
       if (!confirm(`هل تؤكد استلام المبلغ واعتماد العمولة للطلب ${refId}؟`)) return;
-      await callCloud({ action: 'updateSaleStatus', refId, newStatus: 'مكتمل', userId: currentUser.id, userName: currentUser.name });
-      await refreshAllData();
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = '...'; }
+      try {
+        await callCloud({ action: 'updateSaleStatus', refId, newStatus: 'مكتمل', userId: currentUser.id, userName: currentUser.name });
+        await refreshAllData();
+      } catch (e) {
+        alert('تعذر اعتماد الطلب، حاول مرة أخرى.');
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'اعتماد ✓'; }
+      }
     }
 
     async function addProcurement() {
+      const btn = document.getElementById('btnAddProc');
+      if (btn.disabled) return;
+
       const supplier = document.getElementById('pSupplier').value.trim();
       const item = document.getElementById('pItem').value.trim();
       const qty = document.getElementById('pQty').value;
@@ -693,24 +719,56 @@
       const imei = document.getElementById('pImei').value.trim();
       if (!supplier || !item || !costUSD) return alert('أكمل بيانات فاتورة الشراء');
 
-      await callCloud({ action: 'addProcurement', supplier, item, qty, costUSD, imei, userId: currentUser.id, userName: currentUser.name });
-      document.getElementById('pSupplier').value = ''; document.getElementById('pItem').value = ''; document.getElementById('pCost').value = '';
-      await refreshAllData();
+      btn.disabled = true;
+      btn.textContent = 'جاري التسجيل...';
+
+      try {
+        await callCloud({ action: 'addProcurement', supplier, item, qty, costUSD, imei, userId: currentUser.id, userName: currentUser.name });
+        document.getElementById('pSupplier').value = '';
+        document.getElementById('pItem').value = '';
+        document.getElementById('pCost').value = '';
+        document.getElementById('pImei').value = '';
+        await refreshAllData();
+      } catch (e) {
+        alert('تعذر تسجيل فاتورة الشراء، حاول مرة أخرى.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'تسجيل فاتورة الشراء';
+      }
     }
 
     async function addLogistics() {
+      const btn = document.getElementById('btnAddLog');
+      if (btn.disabled) return;
+
       const origin = document.getElementById('lOrigin').value.trim();
       const destination = document.getElementById('lDest').value.trim();
       const carrier = document.getElementById('lCarrier').value.trim();
       const tracking = document.getElementById('lTrack').value.trim();
       if (!origin || !destination) return alert('حدد نقطة الانطلاق والوجهة');
 
-      await callCloud({ action: 'addLogistics', origin, destination, carrier, tracking, userId: currentUser.id, userName: currentUser.name });
-      document.getElementById('lOrigin').value = ''; document.getElementById('lDest').value = '';
-      await refreshAllData();
+      btn.disabled = true;
+      btn.textContent = 'جاري الإضافة...';
+
+      try {
+        await callCloud({ action: 'addLogistics', origin, destination, carrier, tracking, userId: currentUser.id, userName: currentUser.name });
+        document.getElementById('lOrigin').value = '';
+        document.getElementById('lDest').value = '';
+        document.getElementById('lCarrier').value = '';
+        document.getElementById('lTrack').value = '';
+        await refreshAllData();
+      } catch (e) {
+        alert('تعذر إضافة الشحنة، حاول مرة أخرى.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'إضافة الشحنة للنظام';
+      }
     }
 
     async function addExpense() {
+      const btn = document.getElementById('btnAddExp');
+      if (btn.disabled) return;
+
       const category = document.getElementById('eCategory').value;
       const description = document.getElementById('eDesc').value.trim();
       const amount = document.getElementById('eAmount').value;
@@ -718,28 +776,65 @@
       const receiptRef = document.getElementById('eReceipt').value.trim();
       if (!description || !amount || !receiptRef) return alert('يرجى كتابة تفاصيل المصروف والمبلغ ورقم الإيصال');
 
-      await callCloud({ action: 'addExpense', userId: currentUser.id, userName: currentUser.name, category, description, amount, currency, receiptRef });
-      document.getElementById('eDesc').value = ''; document.getElementById('eAmount').value = ''; document.getElementById('eReceipt').value = '';
-      await refreshAllData();
+      btn.disabled = true;
+      btn.textContent = 'جاري الإرسال...';
+
+      try {
+        const res = await callCloud({ action: 'addExpense', userId: currentUser.id, userName: currentUser.name, category, description, amount, currency, receiptRef });
+        if (res && res.success) {
+          document.getElementById('eDesc').value = '';
+          document.getElementById('eAmount').value = '';
+          document.getElementById('eReceipt').value = '';
+          await refreshAllData();
+          alert(`تم رفع بيان المصروف بنجاح (${res.expId || ''})`);
+        }
+      } catch (e) {
+        alert('تعذر إرسال المصروف، تحقق من الشبكة وحاول مرة أخرى.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'إرسال المصروف للاعتماد';
+      }
     }
 
-    async function approveExpense(expId) {
+    async function approveExpense(expId, btnEl) {
+      if (btnEl && btnEl.disabled) return;
       if (!confirm(`هل تؤكد مراجعة الإيصال واعتماد صرف المصروف ${expId}؟`)) return;
-      await callCloud({ action: 'approveExpense', expId, userId: currentUser.id, userName: currentUser.name });
-      await refreshAllData();
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = '...'; }
+      try {
+        await callCloud({ action: 'approveExpense', expId, userId: currentUser.id, userName: currentUser.name });
+        await refreshAllData();
+      } catch (e) {
+        alert('تعذر اعتماد المصروف، حاول مرة أخرى.');
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'اعتماد الصرف ✓'; }
+      }
     }
 
     async function addStaff() {
-      const id = document.getElementById('stId').value.trim().toUpperCase();
+      const btn = document.getElementById('btnAddStaff');
+      if (btn.disabled) return;
+
+      const id = document.getElementById('stId').value.trim().replace(/[–—]/g, '-').toUpperCase();
       const name = document.getElementById('stName').value.trim();
       const role = document.getElementById('stRole').value;
       const pin = document.getElementById('stPin').value.trim();
       const rate = document.getElementById('stRate').value;
       if (!id || !name || !pin) return alert('أكمل بيانات الموظف');
 
-      await callCloud({ action: 'addStaff', id, name, role, pin, rate, userId: currentUser.id, userName: currentUser.name });
-      document.getElementById('stId').value = ''; document.getElementById('stName').value = ''; document.getElementById('stPin').value = '';
-      await refreshAllData();
+      btn.disabled = true;
+      btn.textContent = 'جاري الحفظ...';
+
+      try {
+        await callCloud({ action: 'addStaff', id, name, role, pin, rate, userId: currentUser.id, userName: currentUser.name });
+        document.getElementById('stId').value = '';
+        document.getElementById('stName').value = '';
+        document.getElementById('stPin').value = '';
+        await refreshAllData();
+      } catch (e) {
+        alert('تعذر حفظ بيانات الموظف، حاول مرة أخرى.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'حفظ وتفعيل الحساب';
+      }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -765,4 +860,4 @@
     });
   </script>
 </body>
-                                                              </html>
+  </html>
