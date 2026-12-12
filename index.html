@@ -177,7 +177,7 @@
       </div>
       <button type="button" class="btn btn-primary" id="loginBtn">تسجيل الدخول الآمن</button>
 
-      <div class="cloud-status">● الخادم السحابي متصل ومفعّل (HMA Cloud DB v3.4)</div>
+      <div class="cloud-status">● الخادم السحابي متصل ومفعّل (HMA Cloud DB v3.5)</div>
     </div>
   </div>
 
@@ -197,7 +197,7 @@
 
     <div class="container">
       <div class="alert-box">
-        <strong>بروتوكول الخزينة ولائحة الصلاحيات:</strong> يُمنع البيع الآجل. المصاريف التشغيلية حتى <strong>200,000 SDG</strong> تُعتمد مباشرة من المحاسب المالي، وما زاد عن ذلك يُدقق مالياً ويُرفع لاعتماد الإدارة العليا قبل الصرف.
+        <strong>بروتوكول الخزينة ولائحة الصلاحيات:</strong> يُمنع البيع الآجل. فواتير المشتريات والمصاريف التشغيلية حتى <strong>200,000 SDG</strong> تُعتمد مباشرة من المحاسب المالي، وما زاد عن ذلك (أو بالعملات الأجنبية) يُدقق مالياً ويُرفع لاعتماد الإدارة العليا قبل الصرف.
       </div>
 
       <!-- بطاقات المؤشرات الحية -->
@@ -220,7 +220,7 @@
         <div class="kpi-card cyan-accent proc-access">
           <div class="kpi-title">إجمالي مشتريات البضاعة</div>
           <div class="kpi-value" id="kpiTotalProc">$0.00</div>
-          <div class="kpi-sub" style="color: var(--cyan);">التكلفة النهائية الواصلة</div>
+          <div class="kpi-sub" style="color: var(--cyan);">التكلفة الإجمالية المسجلة</div>
         </div>
       </div>
 
@@ -269,20 +269,34 @@
       <!-- تبويب المشتريات -->
       <div id="procTab" class="tab-content hidden">
         <div class="panel">
-          <div class="panel-header"><div class="panel-title">+ تسجيل فاتورة توريد بضاعة وفحص جودة</div></div>
+          <div class="panel-header"><div class="panel-title">+ رفع فاتورة توريد بضاعة للاعتماد المالي</div></div>
           <div class="form-grid">
-            <div><label>اسم المورد / المصدر</label><input type="text" id="pSupplier" placeholder="مورد دبي / ليبيا"></div>
+            <div><label>اسم المورد / المصدر</label><input type="text" id="pSupplier" placeholder="مورد دبي / ليبيا / السودان"></div>
             <div><label>الأصناف الموردة</label><input type="text" id="pItem" placeholder="وصف الشحنة"></div>
             <div><label>الكمية الإجمالية</label><input type="number" id="pQty" value="10"></div>
-            <div><label>التكلفة النهائية الواصلة ($)</label><input type="number" id="pCost" placeholder="0.00"></div>
-            <div><label>نطاق السيريال (IMEI Check)</label><input type="text" id="pImei" placeholder="تم الفحص بالفيديو"></div>
+            <div><label>التكلفة الإجمالية</label><input type="number" id="pCost" placeholder="0.00"></div>
+            <div>
+              <label>العملة</label>
+              <select id="pCurrency">
+                <option value="USD">دولار أمريكي (USD)</option>
+                <option value="SDG">جنيه سوداني (SDG)</option>
+                <option value="LYD">دينار ليبي (LYD)</option>
+              </select>
+            </div>
+            <div><label>نطاق السيريال / المرجع (IMEI)</label><input type="text" id="pImei" placeholder="تم الفحص بالفيديو"></div>
           </div>
-          <button type="button" class="btn btn-primary" id="btnAddProc" style="max-width: 240px;">تسجيل فاتورة الشراء</button>
+          <button type="button" class="btn btn-primary" id="btnAddProc" style="max-width: 260px;">إرسال فاتورة الشراء للمراجعة</button>
         </div>
         <div class="panel">
+          <div class="panel-header"><div class="panel-title">سجل فواتير المشتريات ودورة الاعتماد</div></div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>رقم الدفعة</th><th>التاريخ</th><th>المورد</th><th>الأصناف</th><th>الكمية</th><th>التكلفة ($)</th><th>فحص IMEI</th><th>الحالة</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>رقم الدفعة</th><th>التاريخ</th><th>المورد</th><th>الأصناف</th><th>الكمية</th>
+                  <th>التكلفة</th><th>فحص IMEI / العملة</th><th>الحالة</th><th class="finance-action-col">إجراءات الاعتماد والصرف</th>
+                </tr>
+              </thead>
               <tbody id="procTableBody"></tbody>
             </table>
           </div>
@@ -557,51 +571,46 @@
       if (btn) btn.classList.add('active');
     }
 
-    function getExpenseStatusBadge(status) {
+    function getStatusBadgeClass(status) {
       const st = String(status || '').trim();
-      if (st === 'معتمد للصرف' || st === 'تم الصرف') return 'status-done';
+      if (st === 'معتمد للصرف' || st === 'تم الصرف' || st === 'معتمد') return 'status-done';
       if (st === 'معتمد مالياً - بانتظار الإدارة') return 'status-verified';
       if (st === 'مُعادة للتعديل') return 'status-rejected';
       return 'status-pending';
     }
 
-    function buildExpenseActionButtons(ex, isCEO, isFinance) {
-      const st = String(ex.Status || '').trim();
-      const amount = Number(ex.Amount || 0);
-      const currency = String(ex.Currency || 'SDG').trim().toUpperCase();
-      const isWithinDirectLimit = (currency === 'SDG' && amount <= SDG_DIRECT_LIMIT);
+    function buildApprovalButtons({ id, status, amount, currency, isCEO, isFinance, approveFn, rejectFn, payFn }) {
+      const st = String(status || '').trim();
+      const isWithinDirectLimit = (currency === 'SDG' && Number(amount || 0) <= SDG_DIRECT_LIMIT);
 
-      if (st === 'تم الصرف' || st === 'مُعادة للتعديل') {
-        return '<span style="color:var(--text-muted);font-size:11px;">مغلق</span>';
+      if (st === 'تم الصرف' || st === 'مُعادة للتعديل' || st === 'معتمد') {
+        return '<span style="color:var(--text-muted);font-size:11px;">مكتمل</span>';
       }
 
       let buttons = '<div class="action-group">';
 
-      // 1. مرحلة المراجعة المالية الأولية (قيد المراجعة المالية أو قيد الاعتماد)
       if (st === 'قيد المراجعة المالية' || st === 'قيد الاعتماد') {
         if (isCEO) {
-          buttons += `<button type="button" class="btn btn-cyan btn-sm" onclick="approveExpense('${ex.ExpID}', this)">اعتماد نهائي ✓</button>`;
-          buttons += `<button type="button" class="btn btn-danger btn-sm" onclick="rejectExpense('${ex.ExpID}', this)">إرجاع ↩</button>`;
+          buttons += `<button type="button" class="btn btn-cyan btn-sm" onclick="${approveFn}('${id}', this)">اعتماد نهائي ✓</button>`;
+          buttons += `<button type="button" class="btn btn-danger btn-sm" onclick="${rejectFn}('${id}', this)">إرجاع ↩</button>`;
         } else if (isFinance) {
           const btnLabel = isWithinDirectLimit ? 'اعتماد مباشر ✓' : 'تدقيق ورفع للإدارة ↑';
-          buttons += `<button type="button" class="btn btn-cyan btn-sm" onclick="approveExpense('${ex.ExpID}', this)">${btnLabel}</button>`;
-          buttons += `<button type="button" class="btn btn-danger btn-sm" onclick="rejectExpense('${ex.ExpID}', this)">إرجاع ↩</button>`;
+          buttons += `<button type="button" class="btn btn-cyan btn-sm" onclick="${approveFn}('${id}', this)">${btnLabel}</button>`;
+          buttons += `<button type="button" class="btn btn-danger btn-sm" onclick="${rejectFn}('${id}', this)">إرجاع ↩</button>`;
         }
       }
 
-      // 2. مرحلة انتظار اعتماد الإدارة العليا (فوق 200 ألف جنيه)
       if (st === 'معتمد مالياً - بانتظار الإدارة') {
         if (isCEO) {
-          buttons += `<button type="button" class="btn btn-gold btn-sm" onclick="approveExpense('${ex.ExpID}', this)">اعتماد الإدارة ✓</button>`;
-          buttons += `<button type="button" class="btn btn-danger btn-sm" onclick="rejectExpense('${ex.ExpID}', this)">رفض/إرجاع ↩</button>`;
+          buttons += `<button type="button" class="btn btn-gold btn-sm" onclick="${approveFn}('${id}', this)">اعتماد الإدارة ✓</button>`;
+          buttons += `<button type="button" class="btn btn-danger btn-sm" onclick="${rejectFn}('${id}', this)">رفض/إرجاع ↩</button>`;
         } else {
           buttons += '<span style="color:var(--cyan);font-size:11px;">بانتظار المدير العام</span>';
         }
       }
 
-      // 3. مرحلة الصرف الفعلي بعد الاعتماد
       if (st === 'معتمد للصرف' && (isCEO || isFinance)) {
-        buttons += `<button type="button" class="btn btn-success btn-sm" onclick="markExpensePaid('${ex.ExpID}', this)">تأكيد الصرف (BOK) 💸</button>`;
+        buttons += `<button type="button" class="btn btn-success btn-sm" onclick="${payFn}('${id}', this)">تأكيد الصرف (BOK) 💸</button>`;
       }
 
       buttons += '</div>';
@@ -652,12 +661,17 @@
         document.getElementById('kpiPendingComm').textContent = `$${pendingComm.toFixed(2)}`;
         document.getElementById('kpiApprovedComm').textContent = `$${approvedComm.toFixed(2)}`;
 
-        // عرض المصروفات وفق الصلاحيات (المدير العام والمحاسب يرون الكل، المندوب يرى مصروفاته فقط)
+        // جدول المصاريف التشغيلية
         const expList = data.expenses || [];
         const visibleExp = (isCEO || isFinance) ? expList : expList.filter(ex => ex.UserID === currentUser.id);
         document.getElementById('expTableBody').innerHTML = visibleExp.slice().reverse().map(ex => {
-          const stClass = getExpenseStatusBadge(ex.Status);
-          const actionButtons = buildExpenseActionButtons(ex, isCEO, isFinance);
+          const stClass = getStatusBadgeClass(ex.Status);
+          const actionButtons = buildApprovalButtons({
+            id: ex.ExpID, status: ex.Status, amount: ex.Amount,
+            currency: String(ex.Currency || 'SDG').trim().toUpperCase(),
+            isCEO, isFinance,
+            approveFn: 'approveExpense', rejectFn: 'rejectExpense', payFn: 'markExpensePaid'
+          });
           const formattedAmount = Number(ex.Amount || 0).toLocaleString();
           return `<tr>
             <td><strong>${ex.ExpID}</strong></td><td>${String(ex.Date).split('T')[0]}</td><td>${ex.UserName}</td>
@@ -668,17 +682,29 @@
           </tr>`;
         }).join('');
 
+        // جدول المشتريات واللوجستيات
         if (isCEO || isFinance) {
           const procList = data.procurement || [];
           const logList = data.logistics || [];
           const totalProc = procList.reduce((acc, p) => acc + Number(p.LandedCostUSD || 0), 0);
           document.getElementById('kpiTotalProc').textContent = `$${totalProc.toFixed(2)}`;
 
-          document.getElementById('procTableBody').innerHTML = procList.slice().reverse().map(p => `<tr>
-            <td>${p.BatchID}</td><td>${String(p.Date).split('T')[0]}</td><td>${p.Supplier}</td><td>${p.Item}</td>
-            <td>${p.Qty}</td><td>$${Number(p.LandedCostUSD).toFixed(2)}</td><td>${p.IMEI_Range}</td>
-            <td><span class="status-pill status-done">${p.Status}</span></td>
-          </tr>`).join('');
+          document.getElementById('procTableBody').innerHTML = procList.slice().reverse().map(p => {
+            const imeiStr = String(p.IMEI_Range || '');
+            const detectedCurr = imeiStr.includes('[SDG]') ? 'SDG' : (imeiStr.includes('[LYD]') ? 'LYD' : 'USD');
+            const stClass = getStatusBadgeClass(p.Status);
+            const actionButtons = buildApprovalButtons({
+              id: p.BatchID, status: p.Status, amount: p.LandedCostUSD, currency: detectedCurr,
+              isCEO, isFinance,
+              approveFn: 'approveProcurement', rejectFn: 'rejectProcurement', payFn: 'markProcurementPaid'
+            });
+            return `<tr>
+              <td><strong>${p.BatchID}</strong></td><td>${String(p.Date).split('T')[0]}</td><td>${p.Supplier}</td><td>${p.Item}</td>
+              <td>${p.Qty}</td><td style="color:var(--gold);font-weight:700;">${Number(p.LandedCostUSD).toLocaleString()} ${detectedCurr}</td>
+              <td>${imeiStr}</td><td><span class="status-pill ${stClass}">${p.Status}</span></td>
+              <td class="finance-action-col">${actionButtons}</td>
+            </tr>`;
+          }).join('');
 
           document.getElementById('logTableBody').innerHTML = logList.slice().reverse().map(l => `<tr>
             <td>${l.ShipmentID}</td><td>${String(l.Date).split('T')[0]}</td><td>${l.Origin}</td><td>${l.Destination}</td>
@@ -782,24 +808,69 @@
       const item = document.getElementById('pItem').value.trim();
       const qty = document.getElementById('pQty').value;
       const costUSD = document.getElementById('pCost').value;
+      const currency = document.getElementById('pCurrency').value;
       const imei = document.getElementById('pImei').value.trim();
       if (!supplier || !item || !costUSD) return alert('أكمل بيانات فاتورة الشراء');
 
       btn.disabled = true;
-      btn.textContent = 'جاري التسجيل...';
+      btn.textContent = 'جاري الإرسال...';
 
       try {
-        await callCloud({ action: 'addProcurement', supplier, item, qty, costUSD, imei, userId: currentUser.id, userName: currentUser.name });
+        const res = await callCloud({ action: 'addProcurement', supplier, item, qty, costUSD, currency, imei, userId: currentUser.id, userName: currentUser.name });
         document.getElementById('pSupplier').value = '';
         document.getElementById('pItem').value = '';
         document.getElementById('pCost').value = '';
         document.getElementById('pImei').value = '';
         await refreshAllData();
+        if (res && res.success) alert(`تم رفع فاتورة الشراء للمراجعة المالية (${res.batchId || ''})`);
       } catch (e) {
         alert('تعذر تسجيل فاتورة الشراء، حاول مرة أخرى.');
       } finally {
         btn.disabled = false;
-        btn.textContent = 'تسجيل فاتورة الشراء';
+        btn.textContent = 'إرسال فاتورة الشراء للمراجعة';
+      }
+    }
+
+    async function approveProcurement(batchId, btnEl) {
+      if (btnEl && btnEl.disabled) return;
+      if (!confirm(`هل تؤكد مراجعة واعتماد فاتورة الشراء ${batchId}؟`)) return;
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = '...'; }
+      try {
+        const res = await callCloud({ action: 'approveProcurement', batchId, userId: currentUser.id, userName: currentUser.name });
+        if (res && !res.success && res.message) alert(res.message);
+        await refreshAllData();
+      } catch (e) {
+        alert('تعذر اعتماد فاتورة الشراء، حاول مرة أخرى.');
+        await refreshAllData();
+      }
+    }
+
+    async function rejectProcurement(batchId, btnEl) {
+      if (btnEl && btnEl.disabled) return;
+      const reason = prompt(`اذكر سبب إرجاع فاتورة الشراء ${batchId} للتعديل:`);
+      if (reason === null) return;
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = '...'; }
+      try {
+        await callCloud({ action: 'rejectProcurement', batchId, reason: reason || 'مُعادة للتعديل', userId: currentUser.id, userName: currentUser.name });
+        await refreshAllData();
+      } catch (e) {
+        alert('تعذر إرجاع فاتورة الشراء، حاول مرة أخرى.');
+        await refreshAllData();
+      }
+    }
+
+    async function markProcurementPaid(batchId, btnEl) {
+      if (btnEl && btnEl.disabled) return;
+      const bankRef = prompt(`أدخل رقم مرجع التحويل البنكي للمورد للدفعة ${batchId}:`);
+      if (bankRef === null) return;
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = '...'; }
+      try {
+        const res = await callCloud({ action: 'markProcurementPaid', batchId, bankRef: bankRef.trim(), userId: currentUser.id, userName: currentUser.name });
+        if (res && !res.success && res.message) alert(res.message);
+        await refreshAllData();
+      } catch (e) {
+        alert('تعذر تسجيل الصرف، حاول مرة أخرى.');
+        await refreshAllData();
       }
     }
 
