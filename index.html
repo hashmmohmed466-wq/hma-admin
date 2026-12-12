@@ -48,7 +48,9 @@
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-cyan { background: var(--cyan); color: #0A0E1A; }
     .btn-gold { background: var(--gold); color: #0A0E1A; }
-    .btn-sm { padding: 5px 10px; font-size: 12px; width: auto; border-radius: 6px; }
+    .btn-success { background: var(--success); color: #0A0E1A; }
+    .btn-danger { background: rgba(239,68,68,0.18); color: var(--danger); border: 1px solid rgba(239,68,68,0.4); }
+    .btn-sm { padding: 5px 10px; font-size: 11px; width: auto; border-radius: 6px; }
 
     .hidden { display: none !important; }
     header {
@@ -90,12 +92,16 @@
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 14px; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th { background: #0F172A; color: var(--cyan); text-align: right; padding: 12px; border-bottom: 1px solid #334155; }
+    th { background: #0F172A; color: var(--cyan); text-align: right; padding: 12px; border-bottom: 1px solid #334155; white-space: nowrap; }
     td { padding: 11px 12px; border-bottom: 1px solid #1E293B; }
     tr:hover td { background: rgba(255,255,255,0.02); }
-    .status-pill { padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+    .status-pill { padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; white-space: nowrap; display: inline-block; }
     .status-pending { background: rgba(255,183,3,0.15); color: var(--gold); }
+    .status-verified { background: rgba(0,240,255,0.15); color: var(--cyan); }
     .status-done { background: rgba(16,185,129,0.15); color: var(--success); }
+    .status-rejected { background: rgba(239,68,68,0.15); color: var(--danger); }
+    .action-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
     .alert-box {
       background: rgba(255,183,3,0.1); border: 1px solid var(--gold); color: var(--gold);
       padding: 10px 14px; border-radius: 10px; font-size: 12px; margin-bottom: 16px;
@@ -171,7 +177,7 @@
       </div>
       <button type="button" class="btn btn-primary" id="loginBtn">تسجيل الدخول الآمن</button>
 
-      <div class="cloud-status">● الخادم السحابي متصل ومفعّل (HMA Cloud DB v3.3)</div>
+      <div class="cloud-status">● الخادم السحابي متصل ومفعّل (HMA Cloud DB v3.4)</div>
     </div>
   </div>
 
@@ -191,7 +197,7 @@
 
     <div class="container">
       <div class="alert-box">
-        <strong>تنبيه بروتوكول الخزينة (SOP-01):</strong> يُمنع البيع الآجل نهائياً. يتم فصل المصاريف الإدارية والنثرية في تبويب المصاريف المستقل.
+        <strong>بروتوكول الخزينة ولائحة الصلاحيات:</strong> يُمنع البيع الآجل. المصاريف التشغيلية حتى <strong>200,000 SDG</strong> تُعتمد مباشرة من المحاسب المالي، وما زاد عن ذلك يُدقق مالياً ويُرفع لاعتماد الإدارة العليا قبل الصرف.
       </div>
 
       <!-- بطاقات المؤشرات الحية -->
@@ -331,17 +337,17 @@
             </div>
             <div><label>رقم الإيصال / المرفق</label><input type="text" id="eReceipt" placeholder="مثال: إيصال مطبعة 402 + مرسل واتساب"></div>
           </div>
-          <button type="button" class="btn btn-primary" id="btnAddExp" style="max-width: 240px;">إرسال المصروف للاعتماد</button>
+          <button type="button" class="btn btn-primary" id="btnAddExp" style="max-width: 240px;">إرسال المصروف للمراجعة المالية</button>
         </div>
 
         <div class="panel">
-          <div class="panel-header"><div class="panel-title">سجل المصاريف التشغيلية وتصفية العهد</div></div>
+          <div class="panel-header"><div class="panel-title">سجل المصاريف التشغيلية ودورة الاعتماد والصرف</div></div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
                   <th>المرجع</th><th>التاريخ</th><th>الموظف</th><th>البند</th><th>التفاصيل</th>
-                  <th>المبلغ</th><th>مرجع الإيصال</th><th>الحالة</th><th class="ceo-strict">اعتماد الصرف</th>
+                  <th>المبلغ</th><th>مرجع الإيصال</th><th>الحالة</th><th class="finance-action-col">إجراءات الاعتماد والصرف</th>
                 </tr>
               </thead>
               <tbody id="expTableBody"></tbody>
@@ -360,6 +366,7 @@
             <div><label>الدور الوظيفي</label>
               <select id="stRole">
                 <option value="REP">مندوب ميداني (REP)</option>
+                <option value="ACCOUNTANT">محاسب مالي (ACCOUNTANT)</option>
                 <option value="PROC">مدير مشتريات ولوجستيات (PROC)</option>
                 <option value="ADMIN">إدارة عليا (ADMIN)</option>
                 <option value="CEO">مدير عام (CEO)</option>
@@ -460,6 +467,7 @@
 
   <script>
     const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbzkVG8vUNBe7QMCuRV-Npe5qUOO4tDQoxFrV9nQ2P-bZOr_rY-rdeGJeQw6bIaWRaWcBA/exec';
+    const SDG_DIRECT_LIMIT = 200000;
     let currentUser = null;
     let cachedSales = [];
 
@@ -502,7 +510,7 @@
         currentUser = data.user;
         document.getElementById('loginScreen').classList.add('hidden');
         document.getElementById('appScreen').classList.remove('hidden');
-        document.getElementById('userBadge').textContent = `${currentUser.name} (${currentUser.id})`;
+        document.getElementById('userBadge').textContent = `${currentUser.name} (${currentUser.id} - ${currentUser.role})`;
 
         applyRolePermissions(currentUser.role);
         await refreshAllData();
@@ -516,22 +524,28 @@
     function applyRolePermissions(role) {
       const cleanRole = String(role || '').trim().toUpperCase();
       const isCEO = (cleanRole === 'CEO' || cleanRole === 'ADMIN');
-      const isPROC = (cleanRole === 'PROC');
+      const isFinance = (cleanRole === 'ACCOUNTANT' || cleanRole === 'PROC');
 
       document.querySelectorAll('.ceo-strict').forEach(el => {
         el.classList.toggle('hidden', !isCEO);
       });
 
       document.querySelectorAll('.proc-access').forEach(el => {
-        el.classList.toggle('hidden', !(isCEO || isPROC));
+        el.classList.toggle('hidden', !(isCEO || isFinance));
       });
 
       document.querySelectorAll('.sales-entry-panel, .rep-comm-card').forEach(el => {
-        el.classList.toggle('hidden', isPROC);
+        el.classList.toggle('hidden', isFinance);
       });
 
-      if (isPROC) {
+      document.querySelectorAll('.finance-action-col').forEach(el => {
+        el.classList.toggle('hidden', !(isCEO || isFinance));
+      });
+
+      if (cleanRole === 'PROC') {
         switchTab('procTab', document.getElementById('tabBtnProc'));
+      } else if (cleanRole === 'ACCOUNTANT') {
+        switchTab('expTab', document.getElementById('tabBtnExp'));
       }
     }
 
@@ -543,6 +557,57 @@
       if (btn) btn.classList.add('active');
     }
 
+    function getExpenseStatusBadge(status) {
+      const st = String(status || '').trim();
+      if (st === 'معتمد للصرف' || st === 'تم الصرف') return 'status-done';
+      if (st === 'معتمد مالياً - بانتظار الإدارة') return 'status-verified';
+      if (st === 'مُعادة للتعديل') return 'status-rejected';
+      return 'status-pending';
+    }
+
+    function buildExpenseActionButtons(ex, isCEO, isFinance) {
+      const st = String(ex.Status || '').trim();
+      const amount = Number(ex.Amount || 0);
+      const currency = String(ex.Currency || 'SDG').trim().toUpperCase();
+      const isWithinDirectLimit = (currency === 'SDG' && amount <= SDG_DIRECT_LIMIT);
+
+      if (st === 'تم الصرف' || st === 'مُعادة للتعديل') {
+        return '<span style="color:var(--text-muted);font-size:11px;">مغلق</span>';
+      }
+
+      let buttons = '<div class="action-group">';
+
+      // 1. مرحلة المراجعة المالية الأولية (قيد المراجعة المالية أو قيد الاعتماد)
+      if (st === 'قيد المراجعة المالية' || st === 'قيد الاعتماد') {
+        if (isCEO) {
+          buttons += `<button type="button" class="btn btn-cyan btn-sm" onclick="approveExpense('${ex.ExpID}', this)">اعتماد نهائي ✓</button>`;
+          buttons += `<button type="button" class="btn btn-danger btn-sm" onclick="rejectExpense('${ex.ExpID}', this)">إرجاع ↩</button>`;
+        } else if (isFinance) {
+          const btnLabel = isWithinDirectLimit ? 'اعتماد مباشر ✓' : 'تدقيق ورفع للإدارة ↑';
+          buttons += `<button type="button" class="btn btn-cyan btn-sm" onclick="approveExpense('${ex.ExpID}', this)">${btnLabel}</button>`;
+          buttons += `<button type="button" class="btn btn-danger btn-sm" onclick="rejectExpense('${ex.ExpID}', this)">إرجاع ↩</button>`;
+        }
+      }
+
+      // 2. مرحلة انتظار اعتماد الإدارة العليا (فوق 200 ألف جنيه)
+      if (st === 'معتمد مالياً - بانتظار الإدارة') {
+        if (isCEO) {
+          buttons += `<button type="button" class="btn btn-gold btn-sm" onclick="approveExpense('${ex.ExpID}', this)">اعتماد الإدارة ✓</button>`;
+          buttons += `<button type="button" class="btn btn-danger btn-sm" onclick="rejectExpense('${ex.ExpID}', this)">رفض/إرجاع ↩</button>`;
+        } else {
+          buttons += '<span style="color:var(--cyan);font-size:11px;">بانتظار المدير العام</span>';
+        }
+      }
+
+      // 3. مرحلة الصرف الفعلي بعد الاعتماد
+      if (st === 'معتمد للصرف' && (isCEO || isFinance)) {
+        buttons += `<button type="button" class="btn btn-success btn-sm" onclick="markExpensePaid('${ex.ExpID}', this)">تأكيد الصرف (BOK) 💸</button>`;
+      }
+
+      buttons += '</div>';
+      return buttons === '<div class="action-group"></div>' ? '—' : buttons;
+    }
+
     async function refreshAllData() {
       const syncBtn = document.getElementById('syncBtn');
       if (syncBtn) syncBtn.disabled = true;
@@ -552,7 +617,7 @@
 
         const role = String(currentUser.role || '').trim().toUpperCase();
         const isCEO = (role === 'CEO' || role === 'ADMIN');
-        const isPROC = (role === 'PROC');
+        const isFinance = (role === 'ACCOUNTANT' || role === 'PROC');
 
         cachedSales = data.sales || [];
         const visibleSales = (role === 'REP')
@@ -587,22 +652,23 @@
         document.getElementById('kpiPendingComm').textContent = `$${pendingComm.toFixed(2)}`;
         document.getElementById('kpiApprovedComm').textContent = `$${approvedComm.toFixed(2)}`;
 
+        // عرض المصروفات وفق الصلاحيات (المدير العام والمحاسب يرون الكل، المندوب يرى مصروفاته فقط)
         const expList = data.expenses || [];
-        const visibleExp = isCEO ? expList : expList.filter(ex => ex.UserID === currentUser.id);
+        const visibleExp = (isCEO || isFinance) ? expList : expList.filter(ex => ex.UserID === currentUser.id);
         document.getElementById('expTableBody').innerHTML = visibleExp.slice().reverse().map(ex => {
-          const stClass = ex.Status === 'معتمد للصرف' ? 'status-done' : 'status-pending';
-          const appBtn = (isCEO && ex.Status !== 'معتمد للصرف')
-            ? `<button type="button" class="btn btn-cyan btn-sm" onclick="approveExpense('${ex.ExpID}', this)">اعتماد الصرف ✓</button>` : '—';
+          const stClass = getExpenseStatusBadge(ex.Status);
+          const actionButtons = buildExpenseActionButtons(ex, isCEO, isFinance);
+          const formattedAmount = Number(ex.Amount || 0).toLocaleString();
           return `<tr>
             <td><strong>${ex.ExpID}</strong></td><td>${String(ex.Date).split('T')[0]}</td><td>${ex.UserName}</td>
             <td>${ex.Category}</td><td>${ex.Description}</td>
-            <td style="color:var(--gold);font-weight:700;">${ex.Amount} ${ex.Currency}</td>
+            <td style="color:var(--gold);font-weight:700;">${formattedAmount} ${ex.Currency}</td>
             <td>${ex.ReceiptRef}</td><td><span class="status-pill ${stClass}">${ex.Status}</span></td>
-            <td class="ceo-strict ${!isCEO ? 'hidden' : ''}">${appBtn}</td>
+            <td class="finance-action-col ${!(isCEO || isFinance) ? 'hidden' : ''}">${actionButtons}</td>
           </tr>`;
         }).join('');
 
-        if (isCEO || isPROC) {
+        if (isCEO || isFinance) {
           const procList = data.procurement || [];
           const logList = data.logistics || [];
           const totalProc = procList.reduce((acc, p) => acc + Number(p.LandedCostUSD || 0), 0);
@@ -786,26 +852,60 @@
           document.getElementById('eAmount').value = '';
           document.getElementById('eReceipt').value = '';
           await refreshAllData();
-          alert(`تم رفع بيان المصروف بنجاح (${res.expId || ''})`);
+          alert(`تم رفع بيان المصروف للمراجعة المالية بنجاح (${res.expId || ''})`);
         }
       } catch (e) {
         alert('تعذر إرسال المصروف، تحقق من الشبكة وحاول مرة أخرى.');
       } finally {
         btn.disabled = false;
-        btn.textContent = 'إرسال المصروف للاعتماد';
+        btn.textContent = 'إرسال المصروف للمراجعة المالية';
       }
     }
 
     async function approveExpense(expId, btnEl) {
       if (btnEl && btnEl.disabled) return;
-      if (!confirm(`هل تؤكد مراجعة الإيصال واعتماد صرف المصروف ${expId}؟`)) return;
+      if (!confirm(`هل تؤكد مراجعة الإيصال واعتماد الإجراء للمصروف ${expId}؟`)) return;
       if (btnEl) { btnEl.disabled = true; btnEl.textContent = '...'; }
       try {
-        await callCloud({ action: 'approveExpense', expId, userId: currentUser.id, userName: currentUser.name });
+        const res = await callCloud({ action: 'approveExpense', expId, userId: currentUser.id, userName: currentUser.name });
+        if (res && !res.success && res.message) {
+          alert(res.message);
+        }
         await refreshAllData();
       } catch (e) {
-        alert('تعذر اعتماد المصروف، حاول مرة أخرى.');
-        if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'اعتماد الصرف ✓'; }
+        alert('تعذر تنفيذ الإجراء، حاول مرة أخرى.');
+        await refreshAllData();
+      }
+    }
+
+    async function rejectExpense(expId, btnEl) {
+      if (btnEl && btnEl.disabled) return;
+      const reason = prompt(`اذكر سبب إرجاع الإيصال ${expId} للتعديل:`);
+      if (reason === null) return;
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = '...'; }
+      try {
+        await callCloud({ action: 'rejectExpense', expId, reason: reason || 'مُعادة للتعديل', userId: currentUser.id, userName: currentUser.name });
+        await refreshAllData();
+      } catch (e) {
+        alert('تعذر إرجاع المصروف، حاول مرة أخرى.');
+        await refreshAllData();
+      }
+    }
+
+    async function markExpensePaid(expId, btnEl) {
+      if (btnEl && btnEl.disabled) return;
+      const bankRef = prompt(`أدخل رقم مرجع التحويل البنكي (BOK) أو سند الصرف النقدي للإيصال ${expId}:`);
+      if (bankRef === null) return;
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = '...'; }
+      try {
+        const res = await callCloud({ action: 'markExpensePaid', expId, bankRef: bankRef.trim(), userId: currentUser.id, userName: currentUser.name });
+        if (res && !res.success && res.message) {
+          alert(res.message);
+        }
+        await refreshAllData();
+      } catch (e) {
+        alert('تعذر تسجيل الصرف، حاول مرة أخرى.');
+        await refreshAllData();
       }
     }
 
@@ -860,4 +960,4 @@
     });
   </script>
 </body>
-  </html>
+</html>
